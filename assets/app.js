@@ -1,0 +1,23 @@
+/* بيرانا بلس — app entry */
+import { boot, route, go } from './core.js';
+import { home, loginView, signupView, requestView, requestDone, trackView, ordersView, shopView, productView, orderDone, accountView, workerProfileView } from './views.js';
+import { workView, sellView, adminView } from './views-dash.js';
+
+route('/', home);
+route('/login', loginView);
+route('/signup', signupView);
+route('/request/:code', requestView);
+route('/request-done/:code', requestDone);
+route('/track/:code', trackView);
+route('/orders', ordersView);
+route('/shop', shopView);
+route('/product/:id', productView);
+route('/order-done/:code', orderDone);
+route('/account', accountView);
+route('/worker/:id', workerProfileView);
+route('/work', workView);
+route('/sell', sellView);
+route('/admin', adminView);
+route('/admin/:tab', adminView);
+
+boot();
