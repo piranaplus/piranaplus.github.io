@@ -1,6 +1,7 @@
 /* بيرانا بلس — views */
 import { t, S, esc, money, fmtDate, fmtDateTime, rel, icon, toast, sheet, go, topbar, tabbar, brandMark, isAr, APP, setLang, render, refreshBell } from './core.js';
 import { api, uploadPhoto, SERVICES, AREAS, SHIP_STAGES, svc, areaOf } from './db.js';
+import { SERVICE_CONTENT } from './service-content.js';
 
 const L = (o) => isAr() ? o.ar : o.en;
 const svcName = (c) => L(svc(c));
@@ -74,7 +75,7 @@ export async function home() {
   const tile = (x) => {
     const first = eager++ < 4; /* the first screen must never look empty */
     return `
-    <a class="svc" href="#/request/${x.code}">
+    <a class="svc" href="#/service/${x.code}">
       <img class="ph" src="assets/img/${x.code}.webp" alt="" width="720" height="540"
         loading="${first ? 'eager' : 'lazy'}" ${first ? 'fetchpriority="high"' : 'decoding="async"'}>
       <div class="tx">
@@ -769,7 +770,7 @@ export async function shopView() {
       </div>
     </a>`;
   const svcCards = SERVICES.filter(x => !x.worker_only).map(x => `
-    <a class="svc" href="#/request/${x.code}">
+    <a class="svc" href="#/service/${x.code}">
       <img class="ph" src="assets/img/${x.code}.webp" alt="" width="720" height="540" loading="lazy" decoding="async">
       <div class="tx">
         <b>${esc(L(x))}</b>
@@ -1040,5 +1041,76 @@ export async function accountView() {
         S.token = null; localStorage.removeItem('pirana_token'); ME = null; go('/'); render();
       });
     }
+  };
+}
+
+/* ---------------- SERVICE PAGE ---------------- */
+export async function serviceView(params) {
+  const code = params.code;
+  const s = svc(code);
+  const c = SERVICE_CONTENT[code];
+  if (!s || !c || s.worker_only) { go('/'); return { html: '' }; }
+  const ar = isAr();
+  const d = c[ar ? 'ar' : 'en'];
+  const name = svcName(code);
+  const price = svcPrice(s);
+  const sec = {
+    incl: ar ? 'شو مشمول بالخدمة' : 'What the service includes',
+    how: ar ? 'كيف بتشتغل' : 'How it works',
+    price: ar ? 'السعر وشو بيغطي' : 'Price and what it covers',
+    areas: ar ? 'المناطق المغطاة' : 'Areas covered',
+    faq: ar ? 'أسئلة بتتكرر' : 'Frequently asked'
+  };
+  const chips = AREAS.map((a) => `<span class="chip chip-static">${esc(ar ? a.ar : a.en)}</span>`).join('');
+  const steps = d.steps.map((x, i) => `
+      <li class="step-item">
+        <span class="num">${i + 1}</span>
+        <div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>
+      </li>`).join('');
+  const faq = d.faq.map((x) => `
+      <details class="faq">
+        <summary>${esc(x.q)}</summary>
+        <p>${esc(x.a)}</p>
+      </details>`).join('');
+  return {
+    html: `<div class="view svc-page">
+      ${topbar({ back: '/' })}
+      <div class="sp-hero">
+        <img src="assets/img/${code}.webp" alt="${esc(name)}" width="720" height="540" fetchpriority="high">
+        <div class="sp-hero-in">
+          <h1>${esc(name)}</h1>
+          <span class="sp-sub">${esc(ar ? s.sub_ar : s.sub_en)}</span>
+          ${price ? `<span class="sp-price">${esc(price)}</span>` : ''}
+        </div>
+      </div>
+      <div class="sp-body">
+        <p class="sp-intro">${esc(d.intro)}</p>
+
+        <h2 class="sp-h2">${esc(sec.incl)}</h2>
+        <ul class="sp-list">${d.includes.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
+
+        <h2 class="sp-h2">${esc(sec.how)}</h2>
+        <ol class="sp-steps">${steps}</ol>
+
+        <h2 class="sp-h2">${esc(sec.price)}</h2>
+        <div class="card card-pad sp-price-card">
+          ${price ? `<div class="sp-price-big">${esc(price)}</div>` : ''}
+          <p>${esc(d.price)}</p>
+        </div>
+
+        <h2 class="sp-h2">${esc(sec.areas)}</h2>
+        <div class="chips-wrap">${chips}</div>
+        <p class="small muted" style="margin-top:8px">${esc(d.areas_note)}</p>
+
+        <h2 class="sp-h2">${esc(sec.faq)}</h2>
+        <div class="sp-faq">${faq}</div>
+
+        ${s.consult ? `<div class="card card-pad" style="margin-top:16px;box-shadow:none"><div class="small muted">${esc(ar ? 'الاستشارة رأي وتوجيه، ومش بديل عن زيارة الطبيب.' : 'A consultation is advice and guidance, not a substitute for seeing a doctor.')}</div></div>` : ''}
+      </div>
+      <div class="sp-cta">
+        <a class="btn btn-gold btn-block" href="#/request/${code}">${icon('spark')} ${esc(ar ? 'اطلب هالخدمة' : 'Request this service')}</a>
+      </div>
+      ${tabbar('home')}
+    </div>`
   };
 }

@@ -1,12 +1,13 @@
 /* بيرانا بلس — app entry */
 import { boot, route, go } from './core.js';
 import { loadPrices } from './db.js';
-import { home, loginView, signupView, requestView, requestDone, trackView, ordersView, shopView, productView, orderDone, accountView, workerProfileView, workersView } from './views.js';
+import { home, loginView, signupView, requestView, requestDone, trackView, ordersView, shopView, productView, orderDone, accountView, workerProfileView, workersView, serviceView } from './views.js';
 import { workView, sellView, adminView } from './views-dash.js';
 
 route('/', home);
 route('/login', loginView);
 route('/signup', signupView);
+route('/service/:code', serviceView);
 route('/request/:code', requestView);
 route('/request-done/:code', requestDone);
 route('/track/:code', trackView);
