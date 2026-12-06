@@ -1374,17 +1374,18 @@ export const SERVICE_CONTENT = {
     "جلسات تصوير للعلامات والمتاجر",
     "حضور فعاليّات وإطلاق منتجات",
     "اختيار حسب الطول والمقاسات والخبرة",
+    "تصوير القطعة الوحدة بسعر $3 للقطعة",
     "تنسيق مع المصوّر أو منظم الحفل",
-    "اتفاق واضح على الساعات والاستخدام"
+    "اتفاق واضح على عدد القطع والاستخدام"
    ],
    "steps": [
     {
      "t": "اطلب",
-     "d": "اكتب نوع العمل، التاريخ، المكان، وعدد العارضات."
+     "d": "اكتب نوع العمل، التاريخ، المكان، وعدد القطع أو اللوكات."
     },
     {
      "t": "منقترح",
-     "d": "منبعتلك الملفات والصور والسعر لكل عارضة."
+     "d": "منبعتلك الملفات والصور وسعر القطعة ($3) والعدد."
     },
     {
      "t": "منأكد",
@@ -1399,7 +1400,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع حسب الاتفاق، وما في استخدام لصور خارج الاتفاق."
     }
    ],
-   "price": "السعر بيغطي ساعات العمل المتفق عليها مع العارضة. الاستخدام التجاري للصور أو لوقت أطول بينذكر بالاتفاق قبل اليوم وبيتنحسب منفصل.",
+   "price": "السعر $3 لكل قطعة: تصوير القطعة الوحدة مع العارضة. عدد القطع بينحدد قبل اليوم، والاستخدام التجاري للصور أو وقت أطول بيتفق عليه قبل اليوم وبينحسب منفصل. المصوّر والاستوديو مش مشمولين.",
    "areas_note": "بيروت الكبرى. لجلسات برّا بيروت منحسب التنقل قبل التأكيد.",
    "faq": [
     {
@@ -1420,7 +1421,7 @@ export const SERVICE_CONTENT = {
     },
     {
      "q": "في عقد؟",
-     "a": "نعم، الاتفاق بيحدد الساعات والمكان والاستخدام، وبتوقّعه قبل اليوم."
+     "a": "نعم، الاتفاق بيحدد عدد القطع والمكان والاستخدام، وبتوقّعه قبل اليوم."
     },
     {
      "q": "إذا العارضة ما حضرت؟",
@@ -1435,8 +1436,9 @@ export const SERVICE_CONTENT = {
     "Photo shoots for brands and shops",
     "Event and product launch appearances",
     "Casting by height, size and experience",
+    "Shooting a garment at $3 per piece",
     "Coordination with your photographer or organiser",
-    "A clear agreement on hours and usage"
+    "A clear agreement on the number of pieces and usage"
    ],
    "steps": [
     {
@@ -1453,14 +1455,14 @@ export const SERVICE_CONTENT = {
     },
     {
      "t": "On the day",
-     "d": "The model arrives ahead of time in the agreed outfit."
+     "d": "The model arrives ahead of time in the agreed outfit, and you confirm the number of pieces."
     },
     {
      "t": "You pay",
-     "d": "Payment as agreed, and no use of images outside the agreement."
+     "d": "$3 per piece, and no use of images outside the agreement."
     }
    ],
-   "price": "The price covers the agreed hours with the model. Commercial use of images, or longer days, is stated in the agreement before the day and priced separately.",
+   "price": "The price is $3 per piece: shooting one garment with the model. The number of pieces is fixed before the day, and commercial use of the images or a longer session is agreed before the day and priced separately. Photographer and studio are not included.",
    "areas_note": "Greater Beirut. For shoots outside Beirut travel is priced before confirming.",
    "faq": [
     {
@@ -1481,7 +1483,7 @@ export const SERVICE_CONTENT = {
     },
     {
      "q": "Is there a contract?",
-     "a": "Yes. It sets the hours, place and usage, and is signed before the day."
+     "a": "Yes. It sets the number of pieces, the place and the usage, and is signed before the day."
     },
     {
      "q": "What if a model cannot attend?",

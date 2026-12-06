@@ -28,7 +28,7 @@ export const unitLabel = (code) => {
   const u = {
     cleaning: ar ? 'بالساعة' : 'per hour', nursing: ar ? 'بالزيارة' : 'per visit',
     maintenance: ar ? 'بالزيارة' : 'per visit', logistics: ar ? 'بالتوصيلة' : 'per delivery',
-    models: ar ? 'بالساعة' : 'per hour', restaurant_work: ar ? 'بالشيفت' : 'per shift',
+    models: ar ? 'بالقطعة' : 'per piece', restaurant_work: ar ? 'بالشيفت' : 'per shift',
     consult_realestate: ar ? 'بالجلسة' : 'per session', consult_medical: ar ? 'بالاستشارة' : 'per consultation',
     consult_education: ar ? 'بالساعة' : 'per hour', consult_psych: ar ? 'بالجلسة' : 'per session',
     consult_other: ar ? 'بالجلسة' : 'per session', massage: ar ? 'بالجلسة' : 'per session'
