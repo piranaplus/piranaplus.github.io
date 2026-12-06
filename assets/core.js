@@ -13,8 +13,8 @@ const DICT = {
     book: 'اطلب خدمة', track: 'تابع طلبك',
     hero_kicker: 'بيروت · لبنان',
     hero_h1: 'كل الخدمات اللي بتحتاجها،<br><em>بمكان واحد</em>.',
-    hero_p: 'تنظيف، مساج، تمريض، توصيل، مطاعم، سيارات، سياحة، سفر وشحن — اطلب من التطبيق وتابع طلبك خطوة بخطوة.',
-    hero_stat1: 'خدمة', hero_stat2: 'مناطق', hero_stat3: 'متابعة',
+    hero_p: 'تنظيف، مساج، صيانة، توصيل، مطاعم، استشارات وأكتر — اطلب من التطبيق وتابع طلبك خطوة بخطوة.',
+    hero_stat1: 'خدمة', hero_stat2: 'مناطق', hero_stat3: 'دعم',
     step1: 'اختار الخدمة', step1p: 'حدّد الخدمة والمنطقة والوقت.',
     step2: 'منوصلك بعاملة', step2p: 'منختار أقرب عاملة متاحة إلك.',
     step3: 'تابع وتقييم', step3p: 'تابع الحالة لحد ما تخلص الخدمة.',
@@ -41,11 +41,23 @@ const DICT = {
     track_now: 'تابع الطلب',
     status: 'الحالة',
     st_new: 'جديد', st_routing: 'عم نختار عاملة', st_assigned: 'تم التعيين',
-    st_accepted: 'العاملة أكّدت', st_onway: 'بالطريق', st_done: 'خلصت', st_cancelled: 'ملغي',
+    st_accepted: 'العاملة أكّدت', st_onway: 'بالطريق', st_arrived: 'وصلت عالموقع', st_working: 'بلّشت الشغل', st_done: 'خلصت', st_cancelled: 'ملغي',
+    job_progress: 'تقدّم الخدمة', act_onway: 'أنا بالطريق', act_arrived: 'وصلت عالموقع', act_start: 'بلّشت الشغل', act_finish: 'خلّصت الشغل',
     st_placed: 'تم الطلب', st_confirmed: 'مؤكد', st_delivered: 'تم التوصيل', st_completed: 'مكتمل',
     st_pending: 'بانتظار المراجعة', st_approved: 'مقبول', st_rejected: 'مرفوض',
     st_active: 'معروض بالسوق', st_hidden: 'مخفي من السوق', products_admin: 'المنتجات',
     none: 'ما في شي هلق', no_requests: 'ما عندك طلبات بعد',
+    analytics: 'الزيارات', visitors_today: 'زوار اليوم', page_views_today: 'مشاهدات اليوم',
+    visitors_week: 'زوار آخر 7 أيام', page_views_week: 'مشاهدات آخر 7 أيام',
+    reached_signup: 'وصلوا لشاشة التسجيل', completed_signup: 'كمّلوا التسجيل',
+    pages_opened: 'الصفحات المفتوحة', requests_today: 'طلبات اليوم',
+    workers_page: 'العاملات', workers_public: 'العاملات المتاحات',
+    workers_empty: 'ما في عاملات منشورين هلق', workers_empty_p: 'سجّلي كعاملة ومنعرض ملفك هون.',
+    guest_name_phone: 'اسمك ورقمك بس، ومنفتحلك حساب تلقائياً وتقدر تتابع طلبك فيه.',
+    your_pin: 'رمز الدخول الخاص فيك', your_pin_p: 'احتفظ فيه — بتستخدمه مع رقمك للدخول ومتابعة الطلب.',
+    phone_registered: 'الرقم مسجّل من قبل', phone_registered_p: 'سجّل دخولك بنفس الرقم والرمز، ومنكمّل طلبك.',
+    market_opening: 'السوق لسا عم يفتح', services_ready: 'بس الخدمات جاهزة هلق',
+    services_ready_p: 'اطلب خدمة ومنوصلك بعاملة بأقرب وقت.',
     empty_shop: 'السوق فاضي هلق',
     required: 'لازم تعبّي الحقول المطلوبة',
     bad_pin: 'الرمز السري غلط',
@@ -122,8 +134,8 @@ const DICT = {
     book: 'Request a service', track: 'Track request',
     hero_kicker: 'Beirut · Lebanon',
     hero_h1: 'Every service you need,<br><em>in one place</em>.',
-    hero_p: 'Cleaning, massage, nursing, delivery, restaurants, cars, tourism, travel and freight — request from the app and follow it step by step.',
-    hero_stat1: 'services', hero_stat2: 'areas', hero_stat3: 'tracking',
+    hero_p: 'Cleaning, massage, maintenance, delivery, restaurants, consultations and more — request from the app and follow it step by step.',
+    hero_stat1: 'services', hero_stat2: 'areas', hero_stat3: 'support',
     step1: 'Pick a service', step1p: 'Choose the service, area and time.',
     step2: 'We send a provider', step2p: 'The nearest available provider gets the offer.',
     step3: 'Track & rate', step3p: 'Follow the status until the job is done.',
@@ -150,11 +162,23 @@ const DICT = {
     track_now: 'Track request',
     status: 'Status',
     st_new: 'New', st_routing: 'Matching a provider', st_assigned: 'Assigned',
-    st_accepted: 'Provider confirmed', st_onway: 'On the way', st_done: 'Completed', st_cancelled: 'Cancelled',
+    st_accepted: 'Provider confirmed', st_onway: 'On the way', st_arrived: 'Arrived on site', st_working: 'Work started', st_done: 'Completed', st_cancelled: 'Cancelled',
+    job_progress: 'Job progress', act_onway: 'I am on my way', act_arrived: 'I have arrived', act_start: 'Start work', act_finish: 'Finish work',
     st_placed: 'Placed', st_confirmed: 'Confirmed', st_delivered: 'Delivered', st_completed: 'Completed',
     st_pending: 'Under review', st_approved: 'Approved', st_rejected: 'Rejected',
     st_active: 'Listed', st_hidden: 'Hidden from market', products_admin: 'Products',
     none: 'Nothing here yet', no_requests: 'No requests yet',
+    analytics: 'Visits', visitors_today: 'Visitors today', page_views_today: 'Page views today',
+    visitors_week: 'Visitors, last 7 days', page_views_week: 'Page views, last 7 days',
+    reached_signup: 'Reached signup', completed_signup: 'Completed signup',
+    pages_opened: 'Pages opened', requests_today: 'Requests today',
+    workers_page: 'Workers', workers_public: 'Available workers',
+    workers_empty: 'No workers listed yet', workers_empty_p: 'Sign up as a worker and your profile appears here.',
+    guest_name_phone: 'Just your name and number - we open your account and you follow the request from it.',
+    your_pin: 'Your sign-in PIN', your_pin_p: 'Keep it - with your number it signs you in and tracks the request.',
+    phone_registered: 'Number already registered', phone_registered_p: 'Sign in with that number and PIN and we finish your request.',
+    market_opening: 'The market is just opening', services_ready: 'The services are ready now',
+    services_ready_p: 'Request a service and we send a worker.',
     empty_shop: 'The market is empty',
     required: 'Please fill the required fields',
     bad_pin: 'Wrong PIN',
@@ -308,6 +332,32 @@ export function sheet(html, onMount) {
   return { close };
 }
 
+/* ---------------- visit counter (first-party, no third party) ---------------- */
+export function visitorId() {
+  let v = null;
+  try { v = localStorage.getItem('pirana_vid'); } catch (e) { }
+  if (!v) {
+    v = 'v' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+    try { localStorage.setItem('pirana_vid', v); } catch (e) { }
+  }
+  return v;
+}
+function deviceType() {
+  const ua = navigator.userAgent || '';
+  if (/iPad|Tablet/i.test(ua)) return 'tablet';
+  if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'mobile';
+  return 'desktop';
+}
+export async function trackPage(path) {
+  try {
+    const { api } = await import('./db.js');
+    await api.rpc('track', {
+      path, visitor_id: visitorId(),
+      referrer: document.referrer || '', device: deviceType(), lang: S.lang
+    });
+  } catch (e) { /* a failed counter must never break a page */ }
+}
+
 /* ---------------- router ---------------- */
 const routes = [];
 export function route(pattern, handler) {
@@ -340,6 +390,7 @@ export async function render() {
         if (out && out.after) out.after();
         window.scrollTo(0, 0);
         refreshBell();
+        trackPage(path);
       } catch (e) {
         console.error(e);
         app.innerHTML = `<div class="view no-nav">${topbar()}<div class="empty">${icon('alert')}<b>${t('err_generic')}</b></div></div>`;

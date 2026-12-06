@@ -8,7 +8,7 @@ const areaName = (c) => L(areaOf(c));
 const stLabel = (s) => t('st_' + s) === 'st_' + s ? s : t('st_' + s);
 const SLOT = { morning: { ar: 'صباحاً (8–12)', en: 'Morning (8–12)' }, afternoon: { ar: 'بعد الظهر (12–4)', en: 'Afternoon (12–4)' }, evening: { ar: 'مساءً (4–8)', en: 'Evening (4–8)' }, asap: { ar: 'بأسرع وقت', en: 'As soon as possible' } };
 const slotLabel = (s) => (SLOT[s] ? L(SLOT[s]) : (s || ''));
-const CHIP = { new: 'plain', routing: 'warn', assigned: 'navy', accepted: 'navy', onway: 'warn', done: 'ok', cancelled: 'coral', placed: 'plain', confirmed: 'navy', delivered: 'warn', completed: 'ok', pending: 'warn', approved: 'ok', rejected: 'coral', active: 'ok', hidden: 'plain', in_transit: 'navy', open: 'warn' };
+const CHIP = { new: 'plain', routing: 'warn', assigned: 'navy', accepted: 'navy', onway: 'warn', arrived: 'warn', working: 'navy', done: 'ok', cancelled: 'coral', placed: 'plain', confirmed: 'navy', delivered: 'warn', completed: 'ok', pending: 'warn', approved: 'ok', rejected: 'coral', active: 'ok', hidden: 'plain', in_transit: 'navy', open: 'warn' };
 const chip = (s) => `<span class="chip ${CHIP[s] || 'plain'}">${esc(stLabel(s))}</span>`;
 
 let ME = null; // {account, worker, seller}
@@ -21,16 +21,54 @@ export async function loadMe() {
 export const me = () => ME;
 const needAuth = (next) => { if (!ME) { go('/login?next=' + encodeURIComponent(next || S.route)); return false; } return true; };
 
+
+/* ---------------- PUBLIC WORKERS ---------------- */
+export async function workersView() {
+  await loadMe();
+  const rows = await api.rpc('workers_public', {}).catch(() => []);
+  const card = (w) => `
+    <a class="card card-pad" href="#/worker/${esc(w.id)}" style="display:block">
+      <div class="row" style="gap:12px;align-items:center">
+        ${w.photo ? `<img src="${esc(w.photo)}" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover;flex:0 0 auto">`
+          : `<span style="width:54px;height:54px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy);flex:0 0 auto">${icon('user')}</span>`}
+        <div style="flex:1;min-width:0">
+          <b style="font-size:15px">${esc(w.name || '')}</b>
+          <div class="tiny muted" style="margin-top:2px">${esc((w.services || []).map(svcName).join(' · '))}</div>
+          <div class="tiny muted" style="margin-top:2px">${esc((w.areas || []).map(areaName).join('، '))}</div>
+        </div>
+        <div style="text-align:end;flex:0 0 auto">
+          <div style="font-weight:800;display:flex;align-items:center;gap:4px;justify-content:flex-end">${icon('star')} ${esc(w.rating ? String(w.rating) : '—')}</div>
+          <div class="tiny muted">${w.rating_count ? w.rating_count + ' ' + esc(t('review_one')) : ''}</div>
+        </div>
+      </div>
+    </a>`;
+  return {
+    html: `<div class="view">${topbar({ back: '/' })}
+      <div style="padding:20px 16px 4px">
+        <h1 style="font-family:'Amiri',serif;font-size:26px">${esc(t('workers_public'))}</h1>
+        <p class="small muted" style="margin-top:2px">${esc(isAr() ? 'اختار الخدمة واطلب، ومنوصلك بعاملة من هاللائحة.' : 'Pick a service and request - we send one of these workers.')}</p>
+      </div>
+      <div class="section" style="padding-top:10px;display:flex;flex-direction:column;gap:10px">
+        ${rows.length ? rows.map(card).join('') : `<div class="empty">${icon('user')}<b>${esc(t('workers_empty'))}</b><p class="small">${esc(t('workers_empty_p'))}</p><a class="btn btn-gold btn-sm" href="#/work" style="margin-top:10px">${esc(t('become_worker'))}</a></div>`}
+      </div>
+      ${tabbar('home')}
+    </div>`
+  };
+}
+
 /* ---------------- HOME ---------------- */
 export async function home() {
   await loadMe();
   const s = S.lang;
-  const svcs = SERVICES.map(x => `
+  const tile = (x) => `
     <a class="svc" href="#/request/${x.code}">
       <span class="ic">${icon(x.icon)}</span>
       <b>${esc(L(x))}</b>
       <span>${esc(s === 'ar' ? x.sub_ar : x.sub_en)}</span>
-    </a>`).join('');
+      ${x.price_from ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${isAr() ? 'يبدأ من' : 'from'} ${esc(money(x.price_from))}</em>` : ''}
+    </a>`;
+  const svcs = SERVICES.filter(x => !x.worker_only && !x.group).map(tile).join('');
+  const consults = SERVICES.filter(x => x.group === 'consult').map(tile).join('');
 
   return {
     html: `<div class="view">
@@ -51,8 +89,14 @@ export async function home() {
       </section>
 
       <section class="section">
-        <div class="section-head"><h2>${esc(t('services'))}</h2></div>
+        <div class="section-head"><h2>${esc(t('services'))}</h2><a href="#/workers" class="small" style="color:var(--gold);font-weight:700;text-decoration:none">${esc(t('workers_page'))} →</a></div>
         <div class="svc-grid">${svcs}</div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>${esc(isAr() ? 'استشارات' : 'Consultations')}</h2></div>
+        <div class="svc-grid">${consults}</div>
+        <p class="tiny muted" style="margin-top:8px">${esc(isAr() ? 'الاستشارة رأي وتوجيه، ومش بديل عن زيارة الطبيب.' : 'A consultation is advice and guidance, not a substitute for seeing a doctor.')}</p>
       </section>
 
       <section class="section">
@@ -211,7 +255,6 @@ export async function signupView(params) {
 const draft = {};
 export async function requestView(params) {
   await loadMe();
-  if (!ME) { go('/signup?next=' + encodeURIComponent('/request/' + params.code)); return { html: '<div class="view no-nav"><div class="loader"><div class="spin"></div></div></div>' }; }
   const s = svc(params.code);
   draft.service = params.code;
   const today = new Date().toISOString().slice(0, 10);
@@ -223,15 +266,24 @@ export async function requestView(params) {
       <div style="padding:16px 16px 0;display:flex;align-items:center;gap:12px">
         <span style="width:46px;height:46px;border-radius:14px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${icon(s.icon)}</span>
         <div><b style="font-size:17px">${esc(svcName(params.code))}</b><div class="small muted">${esc(isAr() ? s.sub_ar : s.sub_en)}</div></div>
+        ${s.price_from ? `<div style="margin-inline-start:auto;text-align:end"><div class="tiny muted">${esc(isAr() ? 'يبدأ من' : 'from')}</div><b style="color:var(--navy);font-size:16px">${esc(money(s.price_from))}</b></div>` : ''}
       </div>
+      ${s.centre_only ? `<div style="padding:12px 16px 0"><div class="card card-pad" style="box-shadow:none;background:var(--gold-soft)"><b>${esc(isAr() ? 'الخدمة بتتم بمركز' : 'This service is at a centre')}</b><div class="small muted" style="margin-top:2px">${esc(isAr() ? 'ما في زيارة منزلية للمساج. اختار المنطقة ومنحددلك المركز.' : 'No home visits for massage. Pick the area and we confirm the centre.')}</div></div></div>` : ''}
+      ${s.consult ? `<div style="padding:12px 16px 0"><div class="card card-pad" style="box-shadow:none"><div class="small muted">${esc(isAr() ? 'الاستشارة رأي وتوجيه، ومش بديل عن زيارة الطبيب.' : 'A consultation is advice and guidance, not a substitute for seeing a doctor.')}</div></div></div>` : ''}
       <form class="form" id="f-req">
         <div class="field"><label>${esc(t('area'))}</label>
           <select name="area" required>
             <option value="">${esc(t('select'))}</option>
             ${AREAS.map(a => `<option value="${a.code}">${esc(L(a))}</option>`).join('')}
           </select></div>
-        <div class="field"><label>${esc(t('address'))}</label>
-          <input name="address" placeholder="${isAr() ? 'الشارع، المبنى، الطابق' : 'Street, building, floor'}" required></div>
+        ${s.centre_only ? '' : `<div class="field"><label>${esc(t('address'))}</label>
+          <input name="address" placeholder="${isAr() ? 'الشارع، المبنى، الطابق' : 'Street, building, floor'}" required></div>`}
+        ${s.consult ? `<div class="field"><label>${esc(isAr() ? 'طريقة الاستشارة' : 'Consultation format')}</label>
+          <select name="format">
+            <option value="phone">${isAr() ? 'مكالمة هاتفية' : 'Phone call'}</option>
+            <option value="video">${isAr() ? 'فيديو' : 'Video'}</option>
+            <option value="place">${isAr() ? 'بالمكان' : 'In person'}</option>
+          </select></div>` : ''}
         <div class="grid2">
           <div class="field"><label>${esc(t('date'))}</label>
             <input type="date" name="date" min="${today}" value="${today}"></div>
@@ -262,13 +314,83 @@ export async function requestView(params) {
         draft.area = fd.get('area'); draft.address = fd.get('address');
         draft.date = fd.get('date'); draft.slot = fd.get('slot'); draft.notes = fd.get('notes');
         draft.details = {};
-        ['origin', 'destination', 'goods', 'guests'].forEach(k => { if (fd.get(k)) draft.details[k] = fd.get(k); });
-        if (!draft.area || !draft.address) return toast(t('required'), 'err');
-        if (!needAuth('/request/' + params.code)) return;
+        ['origin', 'destination', 'goods', 'guests', 'format'].forEach(k => { if (fd.get(k)) draft.details[k] = fd.get(k); });
+        if (s.centre_only) draft.details.centre = true;
+        if (!draft.area || (!s.centre_only && !draft.address)) return toast(t('required'), 'err');
+        if (!ME) { showGuestSheet(); return; }
         showConfirm();
       });
     }
   };
+}
+
+
+function showGuestSheet() {
+  sheet(`<div class="form">
+    <h3 style="font-family:'Amiri',serif;font-size:21px">${esc(t('review'))}</h3>
+    <p class="small muted" style="margin:0 0 8px">${esc(t('guest_name_phone'))}</p>
+    <div class="field"><label>${esc(t('name'))}</label>
+      <input id="g-name" autocomplete="name" placeholder="${esc(isAr() ? 'اسمك الكامل' : 'Your full name')}" required></div>
+    <div class="field"><label>${esc(t('phone'))}</label>
+      <input id="g-phone" inputmode="tel" autocomplete="tel" placeholder="03 123 456" required></div>
+    <button class="btn btn-gold btn-block" id="g-send">${esc(t('submit_request'))}</button>
+    <button class="btn btn-outline btn-block" data-close>${esc(t('back'))}</button>
+  </div>`, (wrap, close) => {
+    const btn = wrap.querySelector('#g-send');
+    btn.addEventListener('click', async () => {
+      const name = wrap.querySelector('#g-name').value.trim();
+      const phone = String(wrap.querySelector('#g-phone').value).replace(/\D/g, '');
+      if (name.length < 2) return toast(t('required'), 'err');
+      if (phone.length < 7) return toast(t('phone_bad'), 'err');
+      btn.disabled = true; btn.textContent = t('loading');
+      try {
+        const r = await api.rpc('guest_request', {
+          name, phone, service: draft.service, area: draft.area, address: draft.address,
+          date: draft.date, slot: draft.slot, notes: draft.notes, details: draft.details
+        });
+        S.token = r.token; localStorage.setItem('pirana_token', r.token);
+        try { sessionStorage.setItem('pirana_new_pin', r.pin || ''); } catch (e) { }
+        await loadMe();
+        close();
+        go('/request-done/' + r.code);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = t('submit_request');
+        if (String(e.message || '').includes('phone_exists')) { close(); showGuestLogin(); return; }
+        toast(t('err_generic'), 'err');
+      }
+    });
+  });
+}
+
+function showGuestLogin() {
+  sheet(`<div class="form">
+    <h3 style="font-family:'Amiri',serif;font-size:21px">${esc(t('phone_registered'))}</h3>
+    <p class="small muted" style="margin:0 0 8px">${esc(t('phone_registered_p'))}</p>
+    <div class="field"><label>${esc(t('phone'))}</label><input id="gl-phone" inputmode="tel" placeholder="03 123 456"></div>
+    <div class="field"><label>${esc(t('pin'))}</label><input id="gl-pin" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+    <button class="btn btn-gold btn-block" id="gl-go">${esc(t('login'))}</button>
+  </div>`, (wrap, close) => {
+    const btn = wrap.querySelector('#gl-go');
+    btn.addEventListener('click', async () => {
+      const phone = String(wrap.querySelector('#gl-phone').value).replace(/\D/g, '');
+      const pin = String(wrap.querySelector('#gl-pin').value).trim();
+      btn.disabled = true; btn.textContent = t('loading');
+      try {
+        const r = await api.rpc('login', { phone, pin });
+        S.token = r.token; localStorage.setItem('pirana_token', r.token);
+        await loadMe();
+        const req = await api.rpc('request_create', {
+          token: S.token, service: draft.service, area: draft.area, address: draft.address,
+          date: draft.date, slot: draft.slot, notes: draft.notes, details: draft.details
+        });
+        close();
+        go('/request-done/' + req.code);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = t('login');
+        toast(t('bad_pin'), 'err');
+      }
+    });
+  });
 }
 
 function showConfirm() {
@@ -305,6 +427,8 @@ function showConfirm() {
 }
 
 export async function requestDone(params) {
+  let newPin = '';
+  try { newPin = sessionStorage.getItem('pirana_new_pin') || ''; sessionStorage.removeItem('pirana_new_pin'); } catch (e) { }
   return {
     html: `<div class="view no-nav">
       ${topbar({ back: '/' })}
@@ -316,6 +440,11 @@ export async function requestDone(params) {
           <div class="tiny muted">${esc(t('request_code'))}</div>
           <div style="font-size:26px;font-weight:800;letter-spacing:.06em">${esc(params.code)}</div>
         </div>
+        ${newPin ? `<div class="card card-pad" style="margin:0 0 18px;border-color:var(--gold)">
+          <div class="tiny muted">${esc(t('your_pin'))}</div>
+          <div style="font-size:30px;font-weight:800;letter-spacing:.18em;color:var(--navy)">${esc(newPin)}</div>
+          <div class="small muted" style="margin-top:4px">${esc(t('your_pin_p'))}</div>
+        </div>` : ''}
         <a class="btn btn-navy btn-block" href="#/track/${esc(params.code)}">${esc(t('track_now'))}</a>
         <a class="btn btn-outline btn-block" href="#/" style="margin-top:10px">${esc(t('back_home'))}</a>
       </div>
@@ -328,8 +457,13 @@ export async function trackView(params) {
   if (!needAuth('/track/' + params.code)) return { html: '' };
   const d = await api.rpc('request_get', { token: S.token, code: params.code });
   const r = d.request;
-  const flow = r.service === 'cargo' ? ['new', 'assigned', 'accepted', 'onway', 'done'] : ['new', 'routing', 'accepted', 'onway', 'done'];
+  const flow = r.service === 'cargo' ? ['new', 'assigned', 'accepted', 'onway', 'arrived', 'working', 'done'] : ['new', 'routing', 'accepted', 'onway', 'arrived', 'working', 'done'];
   const idx = Math.max(0, flow.indexOf(r.status));
+  const myId = (S.account && S.account.id) || '';
+  const isAssignedWorker = !!(d.worker && d.worker.account_id && d.worker.account_id === myId);
+  const WNEXT = { accepted: 'onway', assigned: 'onway', onway: 'arrived', arrived: 'working', working: 'done' };
+  const nextSt = isAssignedWorker ? (WNEXT[r.status] || '') : '';
+  const nextLabel = nextSt ? t(nextSt === 'onway' ? 'act_onway' : nextSt === 'arrived' ? 'act_arrived' : nextSt === 'working' ? 'act_start' : 'act_finish') : '';
   const atOf = (st) => {
     const hits = (r.events || []).filter(e => e && e.status === st);
     return hits.length ? hits[hits.length - 1].at : '';
@@ -363,6 +497,10 @@ export async function trackView(params) {
           </div>
         </div>
       </div>
+      ${nextSt ? `<div class="section" style="padding-top:0"><div class="card card-pad">
+        <div class="row between"><span class="small muted">${esc(t('job_progress'))}</span>${chip(r.status)}</div>
+        <button class="btn btn-gold btn-block" id="wstatus" data-next="${esc(nextSt)}" style="margin-top:10px">${icon('check')} ${esc(nextLabel)}</button>
+      </div></div>` : ''}
       ${d.worker ? `<div class="section"><a class="card card-pad row" href="#/worker/${esc(d.worker.account_id || '')}" style="text-decoration:none;color:inherit">
         ${d.worker.photos && d.worker.photos[0]
         ? `<img src="${esc(d.worker.photos[0])}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`
@@ -381,6 +519,11 @@ export async function trackView(params) {
       ${tabbar('orders')}
     </div>`,
     after() {
+      const ws = document.getElementById('wstatus');
+      if (ws) ws.addEventListener('click', async () => {
+        try { await api.rpc('worker_set_status', { token: S.token, request_code: params.code, status: ws.dataset.next }); toast(t('done')); render(); }
+        catch (e) { toast(t('err_generic'), 'err'); }
+      });
       const oc = document.getElementById('open-chat');
       if (oc) oc.addEventListener('click', () => chatSheet('request', r.id, svcName(r.service) + ' · ' + r.code));
       const rw = document.getElementById('rate-worker');
@@ -608,7 +751,23 @@ export async function shopView() {
         <span class="pr">${esc(money(p.price))} <small>${p.qty > 0 ? esc(t('qty_avail')) + ' ' + p.qty : esc(t('out_of_stock'))}</small></span>
       </div>
     </a>`;
-  const empty = `<div class="empty" style="grid-column:1/-1">${icon('shop')}<b>${esc(t('empty_shop'))}</b><p class="small">${esc(t('seller_cta'))}</p><a class="btn btn-gold btn-sm" href="#/sell" style="margin-top:12px">${esc(t('become_seller'))}</a></div>`;
+  const svcCards = SERVICES.filter(x => !x.worker_only).map(x => `
+    <a class="svc" href="#/request/${x.code}">
+      <span class="ic">${icon(x.icon)}</span>
+      <b>${esc(L(x))}</b>
+      <span>${esc(isAr() ? x.sub_ar : x.sub_en)}</span>
+      ${x.price_from ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${isAr() ? 'يبدأ من' : 'from'} ${esc(money(x.price_from))}</em>` : ''}
+    </a>`).join('');
+  const empty = `<div style="grid-column:1/-1">
+    <div class="card card-pad" style="text-align:center;margin-bottom:14px">
+      <div class="tiny muted">${esc(t('market_opening'))}</div>
+      <b style="display:block;font-size:17px;margin:6px 0 4px">${esc(t('services_ready'))}</b>
+      <p class="small muted" style="margin:0 0 12px">${esc(t('services_ready_p'))}</p>
+      <a class="btn btn-gold btn-block" href="#/request/cleaning">${esc(t('book'))}</a>
+      <a class="btn btn-outline btn-block" href="#/sell" style="margin-top:8px">${esc(t('become_seller'))}</a>
+    </div>
+    <div class="svc-grid">${svcCards}</div>
+  </div>`;
 
   return {
     html: `<div class="view">${topbar()}

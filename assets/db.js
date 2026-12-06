@@ -11,16 +11,25 @@ const MODE = (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) ? 'supabase' : 'mock
 
 /* ---------------- catalog (static, mirrored in SQL) ---------------- */
 export const SERVICES = [
-  { code: 'cleaning', ar: 'تنظيف', en: 'Cleaning', sub_ar: 'منازل ومكاتب', sub_en: 'Homes & offices', icon: 'spray', kind: 'service', needs_worker: true },
-  { code: 'massage', ar: 'مساج وعلاج طبيعي', en: 'Massage & physio', sub_ar: 'في المنزل', sub_en: 'At home', icon: 'lotus', kind: 'service', needs_worker: true },
-  { code: 'nursing', ar: 'تمريض ورعاية', en: 'Nursing & care', sub_ar: 'رعاية منزلية', sub_en: 'Home care', icon: 'pulse', kind: 'service', needs_worker: true },
-  { code: 'logistics', ar: 'لوجستيك وتوصيل', en: 'Logistics & delivery', sub_ar: 'توصيل الطلبات', sub_en: 'Deliveries', icon: 'truck', kind: 'service', needs_worker: true },
-  { code: 'restaurants', ar: 'مطاعم', en: 'Restaurants', sub_ar: 'حجز طاولة', sub_en: 'Table booking', icon: 'plate', kind: 'booking', needs_worker: false },
-  { code: 'cars', ar: 'تأجير سيارات', en: 'Car rental', sub_ar: 'مع أو بدون سائق', sub_en: 'With or without driver', icon: 'car', kind: 'booking', needs_worker: false },
-  { code: 'tourism', ar: 'سياحة ورحلات', en: 'Tourism', sub_ar: 'ترفيهية وثقافية ودينية', sub_en: 'Leisure, cultural, religious', icon: 'palm', kind: 'booking', needs_worker: false },
-  { code: 'travel', ar: 'وكالة سفر', en: 'Travel agency', sub_ar: 'تذاكر وحجوزات', sub_en: 'Tickets & bookings', icon: 'plane', kind: 'booking', needs_worker: false },
-  { code: 'cargo', ar: 'شحن وتوكيل ملاحي', en: 'Cargo & shipping', sub_ar: 'بحر · بر · جو', sub_en: 'Sea · land · air', icon: 'ship', kind: 'freight', needs_worker: false },
-  { code: 'models', ar: 'عارضات أزياء', en: 'Fashion models', sub_ar: 'عروض وجلسات تصوير', sub_en: 'Runway & photo shoots', icon: 'star', kind: 'service', needs_worker: true },
+  { code: 'cleaning', ar: 'تنظيف', en: 'Cleaning', sub_ar: 'منازل ومكاتب', sub_en: 'Homes & offices', icon: 'spray', kind: 'service', needs_worker: true, price_from: 15 },
+  { code: 'massage', ar: 'مساج', en: 'Massage', sub_ar: 'بمراكز فقط — بدون زيارة منزلية', sub_en: 'Centres only — no home visits', icon: 'lotus', kind: 'service', needs_worker: true, centre_only: true, price_from: 25 },
+  { code: 'nursing', ar: 'تمريض ورعاية', en: 'Nursing & care', sub_ar: 'رعاية منزلية', sub_en: 'Home care', icon: 'pulse', kind: 'service', needs_worker: true, price_from: 20 },
+  { code: 'maintenance', ar: 'صيانة', en: 'Maintenance', sub_ar: 'كهرباء، سباكة، تكييف', sub_en: 'Electrical, plumbing, AC', icon: 'spark', kind: 'service', needs_worker: true, price_from: 15 },
+  { code: 'logistics', ar: 'توصيل', en: 'Delivery', sub_ar: 'توصيل الطلبات', sub_en: 'Deliveries', icon: 'truck', kind: 'service', needs_worker: true, price_from: 5 },
+  { code: 'restaurant_work', ar: 'شغل مطاعم', en: 'Restaurant work', sub_ar: 'شفتات صالة ومطبخ', sub_en: 'Floor and kitchen shifts', icon: 'plate', kind: 'service', needs_worker: true, worker_only: true, price_from: 10 },
+  { code: 'clothes_marketing', ar: 'تسويق ملابس أونلاين', en: 'Online clothes marketing', sub_ar: 'من البيت', sub_en: 'From home', icon: 'shop', kind: 'service', needs_worker: true, worker_only: true, price_from: 10 },
+  { code: 'restaurants', ar: 'مطاعم', en: 'Restaurants', sub_ar: 'حجز طاولة', sub_en: 'Table booking', icon: 'plate', kind: 'booking', needs_worker: false, price_from: 20 },
+  { code: 'hospital', ar: 'حجز مستشفى', en: 'Hospital booking', sub_ar: 'مواعيد ومواعيد دخول', sub_en: 'Appointments and admissions', icon: 'pulse', kind: 'booking', needs_worker: false, price_from: 25 },
+  { code: 'cars', ar: 'تأجير سيارات', en: 'Car rental', sub_ar: 'مع أو بدون سائق', sub_en: 'With or without driver', icon: 'car', kind: 'booking', needs_worker: false, price_from: 40 },
+  { code: 'tourism', ar: 'سياحة ورحلات', en: 'Tourism', sub_ar: 'ترفيهية وثقافية ودينية', sub_en: 'Leisure, cultural, religious', icon: 'palm', kind: 'booking', needs_worker: false, price_from: 30 },
+  { code: 'travel', ar: 'وكالة سفر', en: 'Travel agency', sub_ar: 'تذاكر وحجوزات', sub_en: 'Tickets & bookings', icon: 'plane', kind: 'booking', needs_worker: false, price_from: 50 },
+  { code: 'cargo', ar: 'شحن وتوكيل ملاحي', en: 'Cargo & shipping', sub_ar: 'بحر · بر · جو', sub_en: 'Sea · land · air', icon: 'ship', kind: 'freight', needs_worker: false, price_from: 100 },
+  { code: 'models', ar: 'عارضات أزياء', en: 'Fashion models', sub_ar: 'عروض وجلسات تصوير', sub_en: 'Runway & photo shoots', icon: 'star', kind: 'service', needs_worker: true, price_from: 50 },
+  { code: 'consult_realestate', group: 'consult', ar: 'استشارات إسكان وعقارات', en: 'Housing & real estate advice', sub_ar: 'إيجار، شراء، عقود', sub_en: 'Rent, buying, contracts', icon: 'home', kind: 'consult', needs_worker: true, consult: true, price_from: 20 },
+  { code: 'consult_medical', group: 'consult', ar: 'استشارة طبية', en: 'Medical consultation', sub_ar: 'من طبيب مرخّص', sub_en: 'By a licensed doctor', icon: 'pulse', kind: 'consult', needs_worker: true, consult: true, licence_required: true, price_from: 25 },
+  { code: 'consult_education', group: 'consult', ar: 'استشارة تعليمية', en: 'Education consultation', sub_ar: 'من أستاذ أو مرشد', sub_en: 'By a teacher or counsellor', icon: 'doc', kind: 'consult', needs_worker: true, consult: true, price_from: 15 },
+  { code: 'consult_psych', group: 'consult', ar: 'استشارة نفسية', en: 'Psychological consultation', sub_ar: 'من مختص مرخّص', sub_en: 'By a licensed specialist', icon: 'lotus', kind: 'consult', needs_worker: true, consult: true, licence_required: true, price_from: 25 },
+  { code: 'consult_other', group: 'consult', ar: 'استشارة تانية', en: 'Other consultation', sub_ar: 'اكتب نوع الاستشارة', sub_en: 'Describe your consultation', icon: 'user', kind: 'consult', needs_worker: true, consult: true, custom: true, price_from: 15 },
 ];
 
 export const AREAS = [
@@ -94,7 +103,21 @@ export const CATEGORY_FIELDS = {
     ]
   }
 };
-export const fieldsFor = (service) => CATEGORY_FIELDS[service] || null;
+export const CONSULT_FIELDS = {
+  label_ar: 'بيانات الاستشارة', label_en: 'Consultation details',
+  fields: [
+    { k: 'specialty', type: 'text', ar: 'التخصص أو مجال الاستشارة', en: 'Specialty or field' },
+    { k: 'format', type: 'text', ar: 'طريقة الاستشارة (هاتف / فيديو / بمكان)', en: 'Format (phone / video / in person)' },
+    { k: 'duration', type: 'text', ar: 'مدة الجلسة', en: 'Session length' },
+    { k: 'licence_no', type: 'text', ar: 'رقم الترخيص أو الشهادة', en: 'Licence or certificate number' },
+    { k: 'photos', type: 'photos', ar: 'صور', en: 'Photos' }
+  ]
+};
+export const fieldsFor = (service) => {
+  if (CATEGORY_FIELDS[service]) return CATEGORY_FIELDS[service];
+  const s = SERVICES.find(x => x.code === service);
+  return (s && s.consult) ? CONSULT_FIELDS : null;
+};
 
 export const svc = (code) => SERVICES.find(s => s.code === code) || { code, ar: code, en: code, icon: 'spark' };
 export const areaOf = (code) => AREAS.find(a => a.code === code) || { code, ar: code, en: code };
@@ -774,6 +797,33 @@ const mock = {
       active_sellers: DB.sellers.filter(x => x.status === 'approved').length,
       customers: DB.accounts.filter(a => !a.is_admin).length
     };
+  },
+
+  track(p) { return { ok: true }; },
+
+  workers_public() {
+    return DB.workers.filter(w => w.status === 'approved').map(w => {
+      const a = DB.accounts.find(x => x.id === w.account_id) || {};
+      return { id: w.id, name: a.name || '', services: w.services, areas: w.areas, price_note: w.price_note,
+               rating: w.rating, rating_count: w.rating_count, photo: (w.docs || []).flatMap(d => (d && d.photos) || [])[0] || null };
+    });
+  },
+
+  guest_request(p) {
+    if (DB.accounts.some(a => a.phone === p.phone)) throw new Error('phone_exists');
+    const acc = { id: uid(), phone: p.phone, pin_hash: p.phone, name: p.name, modes: { customer: true, worker: false, seller: false }, is_admin: false, created_at: new Date().toISOString() };
+    DB.accounts.push(acc);
+    const token = 'mock-' + uid();
+    DB.sessions[token] = { account_id: acc.id, expires_at: Date.now() + 2592e6 };
+    const r = mock.request_create({ token, service: p.service, area: p.area, address: p.address, date: p.date, slot: p.slot, notes: p.notes, details: p.details });
+    save(DB);
+    return Object.assign({}, r, { pin: '1234', token, name: acc.name, new_account: true });
+  },
+
+  admin_analytics() {
+    return { today_views: 0, today_visitors: 0, week_views: 0, week_visitors: 0, total_views: 0,
+             signup_views_today: 0, signup_views_week: 0, signups_today: 0, signups_week: 0,
+             requests_today: 0, requests_week: 0, pages: [], daily: [] };
   },
 
 };

@@ -9,7 +9,7 @@ const areaName = (c) => L(areaOf(c));
 const stLabel = (s) => t('st_' + s) === 'st_' + s ? s : t('st_' + s);
 const SLOT = { morning: { ar: 'صباحاً (8–12)', en: 'Morning (8–12)' }, afternoon: { ar: 'بعد الظهر (12–4)', en: 'Afternoon (12–4)' }, evening: { ar: 'مساءً (4–8)', en: 'Evening (4–8)' }, asap: { ar: 'بأسرع وقت', en: 'As soon as possible' } };
 const slotLabel = (s) => (SLOT[s] ? L(SLOT[s]) : (s || ''));
-const CHIP = { new: 'plain', routing: 'warn', assigned: 'navy', accepted: 'navy', onway: 'warn', done: 'ok', cancelled: 'coral', placed: 'plain', confirmed: 'navy', delivered: 'warn', completed: 'ok', pending: 'warn', approved: 'ok', rejected: 'coral', active: 'ok', hidden: 'plain', in_transit: 'navy', open: 'warn', delivered_ok: 'ok' };
+const CHIP = { new: 'plain', routing: 'warn', assigned: 'navy', accepted: 'navy', onway: 'warn', arrived: 'warn', working: 'navy', done: 'ok', cancelled: 'coral', placed: 'plain', confirmed: 'navy', delivered: 'warn', completed: 'ok', pending: 'warn', approved: 'ok', rejected: 'coral', active: 'ok', hidden: 'plain', in_transit: 'navy', open: 'warn', delivered_ok: 'ok' };
 const chip = (s) => `<span class="chip ${CHIP[s] || 'plain'}">${esc(stLabel(s))}</span>`;
 
 const needAuth = (next) => { if (!me()) { go('/login?next=' + encodeURIComponent(next)); return false; } return true; };
@@ -85,6 +85,12 @@ export async function workView() {
             docs = [{ name: file.name, size: file.size }];
           }
           const btn0 = e.target.querySelector('button[type=submit]');
+          const needsLicence = [...sel.svcs].some(c => (svc(c) || {}).licence_required);
+          let licenceUrl = '';
+          if (needsLicence) {
+            if (!(file && file.size)) return toast(isAr() ? 'الاستشارة الطبية والنفسية بدها صورة الترخيص قبل النشر' : 'Medical and psychological consultations need the licence file before going live', 'err');
+            try { licenceUrl = await uploadPhoto(file); } catch (err) { return toast(isAr() ? 'ما قدرنا نرفع الترخيص، جرّب مرة تانية' : 'Could not upload the licence, try again', 'err'); }
+          }
           btn0.disabled = true;
           for (const code of [...sel.svcs].filter(c => fieldsFor(c))) {
             const def = fieldsFor(code);
@@ -97,7 +103,7 @@ export async function workView() {
               for (const f of [...inp.files].slice(0, 6)) { try { photos.push(await uploadPhoto(f)); } catch (err) { } }
               btn0.textContent = t('submit_application');
             }
-            docs.push({ kind: 'profile', service: code, fields: values, photos });
+            docs.push({ kind: 'profile', service: code, fields: values, photos, licence: (svc(code) || {}).licence_required ? licenceUrl : null });
           }
           try {
             await api.rpc('worker_apply', {
@@ -139,7 +145,7 @@ export async function workView() {
     <div class="card card-pad" style="border-color:rgba(200,162,74,.4)">
       <div class="row between"><b>${esc(svcName(o.service))}</b><span class="chip warn">${icon('clock')} ${esc(rel(o.expires_at))}</span></div>
       <div class="small muted" style="margin:6px 0 10px">${esc(o.request_code)} · ${esc(areaName(o.area || (o.area_label && (o.area_label.code || o.area_label))))} · ${esc(fmtDate(o.date))} · ${esc(slotLabel(o.slot))}</div>
-      <div class="small">${esc(o.address)}</div>
+      <div class="small">${esc(o.address || (isAr() ? 'بمركز — الزبونة بتجي عالمكان' : 'At a centre — the client comes to the venue'))}</div>
       ${o.notes ? `<div class="small muted" style="margin-top:4px">${esc(o.notes)}</div>` : ''}
       <div class="row" style="margin-top:12px;gap:8px">
         <button class="btn btn-gold btn-sm" style="flex:1" data-accept="${esc(o.id)}">${esc(t('accept'))}</button>
@@ -497,6 +503,29 @@ export async function adminView(params) {
   const stats = await api.rpc('admin_stats', { token: S.token }).catch(() => null);
   let body = '';
 
+  if (tab === 'analytics') {
+    const a = await api.rpc('admin_analytics', { token: S.token }).catch(() => null);
+    body = a ? `
+      <div class="card card-pad">
+        <div class="row between" style="align-items:baseline"><b>${esc(t('visitors_today'))}</b><b style="font-size:24px;color:var(--navy)">${a.today_visitors}</b></div>
+        <div class="kv"><span>${esc(t('page_views_today'))}</span><b>${a.today_views}</b></div>
+        <div class="kv"><span>${esc(t('visitors_week'))}</span><b>${a.week_visitors}</b></div>
+        <div class="kv"><span>${esc(t('page_views_week'))}</span><b>${a.week_views}</b></div>
+        <div class="kv"><span>${esc(t('reached_signup'))}</span><b>${a.signup_views_week}</b></div>
+        <div class="kv"><span>${esc(t('completed_signup'))}</span><b>${a.signups_week}</b></div>
+        <div class="kv"><span>${esc(t('requests_today'))}</span><b>${a.requests_today}</b></div>
+        <div class="kv"><span>${esc(t('total'))}</span><b>${a.total_views}</b></div>
+      </div>
+      <div class="card card-pad" style="margin-top:10px">
+        <b>${esc(t('pages_opened'))}</b>
+        ${(a.pages || []).length ? (a.pages || []).map(p => `<div class="kv"><span>${esc(p.path || '/')}</span><b>${p.views} · ${p.visitors}</b></div>`).join('') : `<div class="tiny muted" style="margin-top:6px">${esc(t('none'))}</div>`}
+      </div>
+      <div class="card card-pad" style="margin-top:10px">
+        <b>${isAr() ? 'آخر 7 أيام' : 'Last 7 days'}</b>
+        ${(a.daily || []).map(d => `<div class="kv"><span>${esc(d.d)}</span><b>${d.views} · ${d.visitors}</b></div>`).join('') || `<div class="tiny muted" style="margin-top:6px">${esc(t('none'))}</div>`}
+      </div>` : `<div class="empty">${icon('alert')}<b>${esc(t('err_generic'))}</b></div>`;
+  }
+
   if (tab === 'requests') {
     const rows = await api.rpc('admin_requests', { token: S.token });
     body = rows.length ? rows.map(r => `
@@ -528,6 +557,10 @@ export async function adminView(params) {
           ${chip(w.status)}
         </div>
         <div class="kv" style="margin-top:8px"><span>${esc(t('your_services'))}</span><b>${esc(w.services.map(svcName).join('، '))}</b></div>
+        ${(() => { const lic = (w.docs || []).filter(d => d && d.licence); const need = (w.services || []).some(c => (svc(c) || {}).licence_required);
+          if (!need) return '';
+          return `<div class="kv"><span>${esc(isAr() ? 'الترخيص' : 'Licence')}</span><b style="color:${lic.length ? 'var(--ok)' : 'var(--coral)'}">${lic.length ? (isAr() ? 'مرفق — تأكّد منه قبل الموافقة' : 'Attached — check it before approving') : (isAr() ? 'غير مرفق' : 'Not attached')}</b></div>
+            ${lic.map(d => `<a href="${esc(d.licence)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="margin-top:6px;display:inline-block">${esc(isAr() ? 'افتح الترخيص' : 'Open licence')}</a>`).join('')}`; })()}
         <div class="kv"><span>${esc(t('your_areas'))}</span><b>${esc(w.areas.map(areaName).join('، '))}</b></div>
         ${w.price_note ? `<div class="kv"><span>${esc(t('price_note'))}</span><b>${esc(w.price_note)}</b></div>` : ''}
         ${(w.docs || []).filter(d => d && d.kind === 'profile').map(d => {
@@ -620,7 +653,7 @@ export async function adminView(params) {
     </form>`;
   }
 
-  const tabs = [['requests', 'list'], ['workers', 'user'], ['sellers', 'shop'], ['products', 'box'], ['orders', 'box'], ['shipments', 'ship'], ['settings', 'spark']];
+  const tabs = [['requests', 'list'], ['workers', 'user'], ['sellers', 'shop'], ['products', 'box'], ['orders', 'box'], ['shipments', 'ship'], ['analytics', 'pulse'], ['settings', 'spark']];
   return {
     html: `<div class="view">
       ${topbar({ back: '/account' })}
@@ -636,7 +669,7 @@ export async function adminView(params) {
         ${ov.pending_workers > 0 ? `<a href="#/admin/workers" style="display:block;margin-top:8px;background:rgba(200,162,74,.18);border:1px solid rgba(200,162,74,.45);border-radius:12px;padding:9px 12px;color:var(--gold-2);font-size:12.5px;font-weight:700;text-decoration:none">${icon('clock')} ${isAr() ? 'في ' + ov.pending_workers + ' بانتظار موافقتك' : ov.pending_workers + ' waiting for your approval'}</a>` : ''}
       </div>
       <div class="segmented">
-        ${tabs.map(([k, ic]) => `<a href="#/admin/${k}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:1.5px solid ${tab === k ? 'var(--navy)' : 'var(--line)'};background:${tab === k ? 'var(--navy)' : '#fff'};color:${tab === k ? '#fff' : 'var(--muted)'};font-size:12.5px;font-weight:700;white-space:nowrap">${icon(ic)} ${esc(t(k === 'requests' ? 'open_requests' : k === 'workers' ? 'pending_workers' : k === 'sellers' ? 'seller_mode' : k === 'products' ? 'products_admin' : k === 'orders' ? 'seller_orders' : k === 'shipments' ? 'shipments' : 'settings'))}</a>`).join('')}
+        ${tabs.map(([k, ic]) => `<a href="#/admin/${k}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:1.5px solid ${tab === k ? 'var(--navy)' : 'var(--line)'};background:${tab === k ? 'var(--navy)' : '#fff'};color:${tab === k ? '#fff' : 'var(--muted)'};font-size:12.5px;font-weight:700;white-space:nowrap">${icon(ic)} ${esc(t(k === 'requests' ? 'open_requests' : k === 'workers' ? 'pending_workers' : k === 'sellers' ? 'seller_mode' : k === 'products' ? 'products_admin' : k === 'orders' ? 'seller_orders' : k === 'shipments' ? 'shipments' : k === 'analytics' ? 'analytics' : 'settings'))}</a>`).join('')}
       </div>
       ${stats ? `<div class="section" style="padding-top:10px">
         <div class="section-head"><h2 style="font-size:16px">${esc(t('most_requested'))}</h2></div>
@@ -706,7 +739,7 @@ export async function adminView(params) {
         import('./views.js').then(m => m.chatSheet('request', b.dataset.rchat, b.dataset.rref));
       }));
       document.querySelectorAll('[data-rstatus]').forEach(b => b.addEventListener('click', () => {
-        const opts = ['new', 'routing', 'assigned', 'accepted', 'onway', 'done', 'cancelled'];
+        const opts = ['new', 'routing', 'assigned', 'accepted', 'onway', 'arrived', 'working', 'done', 'cancelled'];
         sheet(`<form class="form" id="f-rs"><h3 style="font-family:'Amiri',serif;font-size:19px">${esc(t('status'))}</h3>
           <div class="field"><label>${esc(t('status'))}</label><select name="status">${opts.map(o => `<option value="${o}"${o === (b.dataset.rcur || '') ? ' selected' : ''}>${esc(stLabel(o))}</option>`).join('')}</select></div>
           <div class="field"><label>${esc(t('set_price'))} ($)</label><input name="price" inputmode="decimal" placeholder="0"></div>
