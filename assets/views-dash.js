@@ -154,7 +154,9 @@ export async function workView() {
     api.rpc('worker_jobs', { token: S.token }).catch(() => [])
   ]);
   const offerHtml = offers.length ? offers.map(o => `
-    <div class="card card-pad" style="border-color:rgba(200,162,74,.4)">
+    <div class="card card-pad" style="border-color:rgba(200,162,74,.4);padding:0;overflow:hidden">
+      <img src="assets/img/${esc(o.service)}.webp" alt="" width="720" height="540" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover">
+      <div style="padding:12px">
       <div class="row between"><b>${esc(svcName(o.service))}</b><span class="chip warn">${icon('clock')} ${esc(rel(o.expires_at))}</span></div>
       <div class="small muted" style="margin:6px 0 10px">${esc(o.request_code)} · ${esc(areaName(o.area || (o.area_label && (o.area_label.code || o.area_label))))} · ${esc(fmtDate(o.date))} · ${esc(slotLabel(o.slot))}</div>
       <div class="small">${esc(o.address || (isAr() ? 'بمركز — الزبونة بتجي عالمكان' : 'At a centre — the client comes to the venue'))}</div>
@@ -168,6 +170,7 @@ export async function workView() {
       <div class="row" style="margin-top:12px;gap:8px">
         <button class="btn btn-gold btn-sm" style="flex:1" data-accept="${esc(o.id)}">${esc(t('accept'))}</button>
         <button class="btn btn-outline btn-sm" style="flex:1" data-decline="${esc(o.id)}">${esc(t('decline'))}</button>
+      </div>
       </div>
     </div>`).join('') : `<div class="empty">${icon('clock')}<b>${esc(t('none'))}</b><p class="small">${esc(isAr() ? 'لما يوصل عرض شغل جديد بيظهر هون.' : 'New job offers appear here.')}</p></div>`;
 
