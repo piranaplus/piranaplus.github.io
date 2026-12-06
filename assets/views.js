@@ -83,7 +83,7 @@ export async function workersView() {
         </div>
       </div>
       <div class="section" style="padding-top:10px;display:flex;flex-direction:column;gap:10px">
-        ${rows.length ? rows.map(card).join('') : `<div class="empty">${icon('user')}<b>${esc(t('workers_empty'))}</b><p class="small">${esc(t('workers_empty_p'))}</p><a class="btn btn-gold btn-sm" href="#/work" style="margin-top:10px">${esc(t('become_worker'))}</a></div>`}
+        ${rows.length ? rows.map(card).join('') : `<div class="empty">${icon('user')}<b>${esc(t('workers_empty'))}</b><p class="small">${esc(t('workers_empty_p'))}</p><a class="btn btn-gold btn-sm" href="#/signup?next=/work&mode=worker" style="margin-top:10px">${esc(t('become_worker'))}</a></div>`}
       </div>
       ${tabbar('home')}
     </div>`
@@ -176,7 +176,7 @@ export async function home() {
 
       <section class="section">
         <div class="grid2" style="gap:10px">
-          <a class="card card-pad" href="#/work" style="display:block">
+          <a class="card card-pad" href="#/signup?next=/work&mode=worker" style="display:block">
             <span class="ic" style="width:38px;height:38px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy);margin-bottom:8px">${icon('lotus')}</span>
             <b style="font-size:14px;display:block">${esc(t('worker_cta'))}</b>
             <span class="small muted" style="display:block;margin-top:2px">${esc(t('worker_p'))}</span>
@@ -274,6 +274,8 @@ export async function signupView(params) {
     </div>`,
     after() {
       const modes = new Set(['customer']);
+      (params.mode || '').split(',').filter(Boolean).forEach((m) => modes.add(m));
+      document.querySelectorAll('#modes button').forEach(b => { if (modes.has(b.dataset.mode)) b.classList.add('on'); });
       document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => {
         const m = b.dataset.mode;
         if (m === 'customer') return;
@@ -1169,7 +1171,7 @@ export async function joinView() {
   const jobCards = SERVICES.filter((x) => x.needs_worker).map((x) => {
     const p = Number(x.price_from) || 0;
     const net = split(p).net;
-    return `<a class="jcard" href="#/work">
+    return `<a class="jcard" href="#/signup?next=/work&mode=worker">
       <img src="assets/img/${esc(x.code)}.webp" alt="" width="720" height="540" loading="lazy" decoding="async">
       <div class="jcard-b">
         <b>${esc(ar ? x.ar : x.en)}</b>
@@ -1198,14 +1200,14 @@ export async function joinView() {
           <span class="jhero-k">${esc(d.kicker)}</span>
           <h1>${esc(ar ? 'اشتغلي مع بيرانا' : 'Work with Pirana')}</h1>
           <p>${esc(ar ? 'سجّلي مرة، ومنبعتلك شغل بمنطقتك، وبتعرفي ربحك قبل ما تقبلي.' : 'Register once, get jobs in your area, and know your pay before you accept.')}</p>
-          <a class="btn btn-gold btn-block" href="#/work">${icon('user')} ${esc(d.cta)}</a>
+          <a class="btn btn-gold btn-block" href="#/signup?next=/work&mode=worker">${icon('user')} ${esc(d.cta)}</a>
           <span class="jhero-n">${esc(ar ? 'التسجيل مجاني · ملفك بينشر بعد موافقة المكتب' : 'Free to register · your profile goes live after the office approves it')}</span>
         </div>
       </div>
 
       <div class="jsec">
         <div class="jsec-h"><h2>${esc(ar ? 'إعلانات الشغل' : 'Job ads')}</h2><span>${esc(ar ? 'اسحبي' : 'swipe')}</span></div>
-        <div class="adstrip">${['clean', 'resto', 'online', 'nurse', 'maint', 'model', 'consult', 'invite'].map((k) => `<a class="adcard" href="#/work"><img src="assets/img/ads/ad-${k}.webp" alt="" width="1200" height="800" loading="lazy" decoding="async"></a>`).join('')}</div>
+        <div class="adstrip">${['clean', 'resto', 'online', 'nurse', 'maint', 'model', 'consult', 'invite'].map((k) => `<a class="adcard" href="#/signup?next=/work&mode=worker"><img src="assets/img/ads/ad-${k}.webp" alt="" width="1200" height="800" loading="lazy" decoding="async"></a>`).join('')}</div>
       </div>
 
       <div class="jsec">
@@ -1240,7 +1242,7 @@ export async function joinView() {
       </div>
       <div style="height:96px"></div>
       <div class="sp-cta">
-        <a class="btn btn-gold btn-block" href="#/work">${icon('user')} ${esc(d.cta)}</a>
+        <a class="btn btn-gold btn-block" href="#/signup?next=/work&mode=worker">${icon('user')} ${esc(d.cta)}</a>
       </div>
       ${tabbar('work')}
     </div>`
