@@ -8,7 +8,7 @@ export const APP = {
 /* ---------------- i18n ---------------- */
 const DICT = {
   ar: {
-    home: 'الرئيسية', orders: 'طلباتي', shop: 'السوق', account: 'حسابي',
+    home: 'الرئيسية', orders: 'طلباتي', shop: 'السوق', work: 'شغل', account: 'حسابي',
     services: 'خدماتنا', all_services: 'كل الخدمات',
     book: 'اطلب خدمة', track: 'تابع طلبك',
     hero_kicker: 'بيروت · لبنان',
@@ -129,7 +129,7 @@ const DICT = {
     err_generic: 'صار في مشكلة، جرّب مرة تانية'
   },
   en: {
-    home: 'Home', orders: 'My orders', shop: 'Shop', account: 'Account',
+    home: 'Home', orders: 'My orders', shop: 'Shop', work: 'Work', account: 'Account',
     services: 'Our services', all_services: 'All services',
     book: 'Request a service', track: 'Track request',
     hero_kicker: 'Beirut · Lebanon',
@@ -443,6 +443,7 @@ export function tabbar(active) {
     ['home', 'home', '/'],
     ['orders', 'list', '/orders'],
     ['shop', 'shop', '/shop'],
+    ['work', 'user', '/join'],
     ['account', 'user', '/account'],
   ];
   return `<nav class="tabbar">

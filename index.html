@@ -56,7 +56,11 @@
 <noscript>يتطلب التطبيق تشغيل JavaScript.</noscript>
 <script type="module" src="assets/app.js"></script>
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+if('serviceWorker' in navigator){
+  var hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtl&&!window.__swReload){window.__swReload=1;location.reload()}});
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})});
+}
 </script>
 </body>
 </html>

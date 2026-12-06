@@ -35,7 +35,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع بعد ما تقبل الشغل، والسعر النهائي بيحدده المكتب قبل البدء."
     }
    ],
-   "price": "السعر بيغطي ساعة عمل منظّفة مع معداتها. المواد الاستهلاكية (منظفات، أكياس، فوط) بتنحسب حسب الاتفاق قبل الموعد. التنظيف العميق بعد التشطيب أو بعد الانتقال بيحتاج وقت أطول وبيتحدد سعره بعد المعاينة.",
+   "price": "السعر بيغطي منظّفة وحدة لساعة عمل، مع النقل والمعدات. الساعات الزيادة بتنحسب عالساعة، والتنظيف العميق بعد التشطيب أو بعد الانتقال بيحتاج وقت أطول وبيتحدد سعره بعد المعاينة. المواد الاستهلاكية الخاصة (منظفات، أكياس، فوط) بتنحسب حسب الاتفاق قبل الموعد.",
    "areas_note": "كل مناطق بيروت وضواحيها. إذا منطقتك مش عاللائحة اختار «منطقة تانية» واكتب اسمك بالتفاصيل.",
    "faq": [
     {
@@ -96,7 +96,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment after you accept the work; the final price is set by the office before the visit."
     }
    ],
-   "price": "The price covers one hour of a cleaner with her equipment. Consumables (cleaning products, bags, cloths) are agreed before the visit. A deep clean after renovation or a move takes longer and is priced after we see the place.",
+   "price": "The price covers one cleaner for one hour, transport and equipment included. Extra hours are charged by the hour. A deep clean after renovation or a move takes longer and is priced after we see the place. Special consumables (cleaning products, bags, cloths) are agreed before the visit.",
    "areas_note": "All Beirut areas and the surrounding suburbs. If your area is not listed, choose \"other area\" and write it in the details.",
    "faq": [
     {
@@ -159,7 +159,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع بالمركز بعد الجلسة، وما في أي مبلغ زيادة عاللي اتّفقنا عليه."
     }
    ],
-   "price": "السعر بيغطي جلسة 30 دقيقة بمركز شريك. الجلسة 60 أو 90 دقيقة، والأنواع الخاصة متل الأحجار الساخنة أو المساج الرياضي، بيحدد سعرها المركز قبل الحجز وبتنذكر قبل ما تدفع.",
+   "price": "الحجز مجاني: ما بتدفعي شي لبيرانا. الجلسة نفسها 45 دقيقة بمركز شريك، وبتنحسب من $40 مع الطاولة والغرفة والمستلزمات، وبتندفع بالمركز. الجلسة 60 أو 90 دقيقة والأنواع الخاصة متل الأحجار الساخنة أو المساج الرياضي بيحدد سعرها المركز قبل الحجز. ما في زيارة منزلية: الشغل بالمراكز فقط.",
    "areas_note": "المراكز الشريكة موجودة ببيروت الكبرى. منقترح عليك أقرب مركز لمنطقتك.",
    "faq": [
     {
@@ -220,7 +220,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment at the centre after the session, nothing above what we agreed."
     }
    ],
-   "price": "The price covers a 30 minute session at a partner centre. Longer sessions and specialities such as hot stone or sports massage are priced by the centre before booking and told to you before you pay.",
+   "price": "The booking is free: you pay us nothing. The session itself is 45 minutes at a partner centre, from $40 with the table, room and supplies, paid at the centre. Longer sessions and specialities such as hot stone or sports massage are priced by the centre before booking. There is no home visit: the work is at partner centres only.",
    "areas_note": "Partner centres are across greater Beirut. We suggest the closest one to your area.",
    "faq": [
     {
@@ -283,7 +283,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع بعد الشفت، والسعر النهائي بيحدده المكتب قبل البدء."
     }
    ],
-   "price": "السعر بيغطي شفت رعاية (8 ساعات). الشفت الليلي أو 12 ساعة، والرعاية المتواصلة لعدة أيام، بتنحسب حسب الحالة وبتتحدد معك قبل البدء. الأدوية والمستلزمات الطبية مش مشمولة.",
+   "price": "السعر بيغطي زيارة ممرضة قصيرة. الرعاية الطويلة والشفتات (8 أو 12 ساعة) والرعاية المتواصلة لعدة أيام بتنحسب حسب الحالة وبتتحدد معك قبل البدء. الأدوية والمستلزمات الطبية وأجر الطبيب مش مشمولة.",
    "areas_note": "بيروت وضواحيها. للمناطق البعيدة منأكد توفر الممرض قبل ما نلتزم.",
    "faq": [
     {
@@ -344,7 +344,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment after the shift; the final price is set by the office before it starts."
     }
    ],
-   "price": "The price covers one care shift (8 hours). Night shifts, 12 hour shifts and continuous care over several days are quoted per case and agreed with you before starting. Medication and medical supplies are not included.",
+   "price": "The price covers a short nurse visit. Long care, shifts (8 or 12 hours) and continuous care over several days are quoted per case and agreed with you before starting. Medication, medical supplies and the doctor's fee are not included.",
    "areas_note": "Beirut and its suburbs. For distant areas we confirm a nurse is available before committing.",
    "faq": [
     {
@@ -407,7 +407,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع بعد ما تشوف المشكلة محلولة."
     }
    ],
-   "price": "السعر بيغطي زيارة الفني وفحص المشكلة. التصليح وقطع الغيار بيتحدد سعرها بعد الفحص وبموافقتك قبل ما يبلّش أي شغل زيادة.",
+   "price": "السعر بيغطي زيارة الفني وشغل صغير (فحص، تعديل، تصليح سريع). قطع الغيار والشغل الكبير متل التمديدات أو تبديل جهاز بيتحدد سعرهم بعد الفحص وبموافقتك قبل ما يبلّش أي شغل زيادة.",
    "areas_note": "كل مناطق بيروت. للطوارئ الكهربائية أو تسريب مي، اكتب «مستعجل» بالطلب.",
    "faq": [
     {
@@ -468,7 +468,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment once you see the problem solved."
     }
    ],
-   "price": "The price covers the technician's visit and diagnosis. Repair and parts are priced after the diagnosis, with your agreement before any extra work starts.",
+   "price": "The price covers the technician's call-out and a small job (a check, an adjustment, a quick repair). Parts and larger work such as new wiring or replacing a unit are priced after the inspection, with your agreement before any extra work starts.",
    "areas_note": "All Beirut areas. For an electrical emergency or a water leak, mark the request as urgent.",
    "faq": [
     {
@@ -531,7 +531,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع بعد التسليم، والسعر النهائي بيحدده المكتب قبل الاستلام."
     }
    ],
-   "price": "السعر بيغطي توصيلة واحدة داخل بيروت الكبرى. المناطق البعيدة، الأوزان الكبيرة، والتوصيل المستعجل بيتحدد سعرهم قبل الاستلام وبتوافق عليهم.",
+   "price": "السعر بيغطي توصيلة قصيرة داخل بيروت: استلام من عنوان وتوصيل لعنوان تاني. المناطق البعيدة، الأوزان الكبيرة، الانتظار، والتوصيل المستعجل بيتحدد سعرهم قبل الاستلام وبتوافق عليهم.",
    "areas_note": "بيروت وضواحيها. للتوصيل بين المدن، اختار «منطقة تانية» واكتب المدينة بالتفاصيل ومنعطيك سعر.",
    "faq": [
     {
@@ -592,7 +592,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment after delivery; the final price is set by the office before pickup."
     }
    ],
-   "price": "The price covers one delivery inside greater Beirut. Distant areas, heavy items and urgent deliveries are priced before pickup and you agree first.",
+   "price": "The price covers a short delivery inside Beirut: one pickup and one drop. Distant areas, heavy items, waiting time and urgent deliveries are priced before pickup and you agree first.",
    "areas_note": "Beirut and the suburbs. For intercity delivery, choose \"other area\", write the city in the details and we quote you.",
    "faq": [
     {
@@ -652,15 +652,15 @@ export const SERVICE_CONTENT = {
     },
     {
      "t": "بتدفع",
-     "d": "بتدفع للمطعم على الأكل. الحجز نفسه مجاني وما مناخد شي منك."
+     "d": "بتدفع للمطعم على الأكل بس. الحجز مجاني عليك، وعمولتنا بتتّرتب مع المطعم."
     }
    ],
-   "price": "الحجز مجاني. بتدفع بس للمطعم على اللي بتاكلوه. وإذا في حد أدنى للاستهلاك أو مناسبة خاصة، منخبرك قبل ما نأكد الحجز.",
+   "price": "الحجز مجاني: ما بتدفعي شي لبيرانا. الأكل بيندفع للمطعم عالطاولة، وعمولتنا بتتّرتب مع المطعم مش معك. وإذا في حد أدنى للاستهلاك أو مناسبة خاصة، منخبرك قبل ما نأكد.",
    "areas_note": "مطاعم ببيروت الكبرى. إذا بدك منطقة معينة أو مطبخ معين، اكتبه بالطلب.",
    "faq": [
     {
-     "q": "الحجز مجاني فعلاً؟",
-     "a": "نعم، ما مناخد أي مبلغ على الحجز. بتدفع للمطعم بس."
+     "q": "شو بتاخدوا على الحجز؟",
+     "a": "ولا شي منك. الحجز مجاني، وعمولتنا بتتّرتب مع المطعم على ترتيب الطاولة. حساب الأكل بيندفع للمطعم عالطاولة."
     },
     {
      "q": "كيف بعرف إنه الحجز تأكّد؟",
@@ -713,15 +713,15 @@ export const SERVICE_CONTENT = {
     },
     {
      "t": "You pay",
-     "d": "You pay the restaurant for the food. The booking itself is free."
+     "d": "You pay the restaurant for the food only. The booking is free to you, and our commission is arranged with the restaurant."
     }
    ],
-   "price": "Booking is free. You only pay the restaurant for what you eat. If there is a minimum spend or a special-event condition, we tell you before confirming.",
+   "price": "The booking is free: you pay us nothing. The food is paid to the restaurant at the table, and our commission is arranged with the restaurant, not with you. If there is a minimum spend or a special-event condition, we tell you before confirming.",
    "areas_note": "Restaurants across greater Beirut. If you want a specific area or cuisine, put it in the request.",
    "faq": [
     {
-     "q": "Is the booking really free?",
-     "a": "Yes, we charge nothing for the booking. You pay the restaurant only."
+     "q": "What do you charge for the booking?",
+     "a": "Nothing from you. The booking is free, and our commission is arranged with the restaurant for securing the table. The food bill is paid to the restaurant at the table."
     },
     {
      "q": "How do I know it is confirmed?",
@@ -779,7 +779,7 @@ export const SERVICE_CONTENT = {
      "d": "بترجّعها بنفس مستوى البنزين، وبتدفع الفرق إذا في كيلومترات زيادة."
     }
    ],
-   "price": "السعر بيغطي يوم تأجير لسيارة سواقة ذاتية مع التأمين الأساسي والكيلومترات المتفوق عليها. السواقة مع سائق، السيارة الفخمة، والتأمين الشامل بيتحدد سعرهم قبل الحجز.",
+   "price": "السعر بيغطي يوم تأجير لسيارة سواقة ذاتية مع التأمين الأساسي والكيلومترات المتفوق عليها. السيارة مع سائق بتبلّش من $66/يوم. البنزين، التوصيل لعندك، التأمين الشامل، والكفالة أو التأمين عالبطاقة بيتنذكروا قبل الحجز.",
    "areas_note": "الاستلام والتسليم ببيروت ومطار رفيق الحريري. للمناطق البعيدة منأكد قبل الحجز.",
    "faq": [
     {
@@ -840,7 +840,7 @@ export const SERVICE_CONTENT = {
      "d": "Return it at the same fuel level and pay for any extra mileage."
     }
    ],
-   "price": "The price covers one day of self-drive rental with basic insurance and the included mileage. A car with a driver, a premium class and full cover are priced before booking.",
+   "price": "The price covers one day of self-drive rental with basic insurance and the included mileage. The same car with a driver starts at $66/day. Fuel, delivery to your address, full cover and any card guarantee or deposit are stated before booking.",
    "areas_note": "Pickup and return in Beirut and at Rafic Hariri airport. For distant areas we confirm before booking.",
    "faq": [
     {
@@ -900,10 +900,10 @@ export const SERVICE_CONTENT = {
     },
     {
      "t": "بتدفع",
-     "d": "بتدفع للمستشفى أو العيادة حسب تعرفته. الحجز مجاني."
+     "d": "بتدفع للمستشفى أو العيادة حسب تعرفته. الحجز مجاني عليك."
     }
    ],
-   "price": "الحجز مجاني. بتدفع للمستشفى أو العيادة مباشرة حسب تعرفتها وتغطية التأمين. إذا في رسم حجز أو دفعة أولية، منخبرك قبل ما نأكد.",
+   "price": "الحجز مجاني: ما بتدفعي شي لبيرانا. أجر الطبيب بيندفع بالعيادة، وحساب المستشفى بيندفع للمستشفى مباشرة حسب تعرفته وتغطية التأمين، وعمولتنا بتتّرتب مع المستشفى. وإذا في دفعة أولية، منخبرك قبل ما نأكد.",
    "areas_note": "مستشفيات وعيادات ببيروت الكبرى. إذا بدك مستشفى معين، اكتب اسمه بالطلب.",
    "faq": [
     {
@@ -928,12 +928,12 @@ export const SERVICE_CONTENT = {
     },
     {
      "q": "السعر؟",
-     "a": "الحجز مجاني، والدفع للمستشفى على تعرفته. منخبرك إذا في رسم حجز أو دفعة أولية."
+     "a": "الحجز مجاني عليك. أجر الطبيب وحساب المستشفى بيندفعوا للمستشفى أو العيادة على تعرفتهم، وعمولتنا بتتّرتب معهم. ومنخبرك قبل التأكيد إذا في دفعة أولية."
     }
    ]
   },
   "en": {
-   "intro": "Book a hospital or clinic appointment, or arrange an admission, without working through phone lines. We check what is available, confirm the appointment under your name, and the service is free.",
+   "intro": "Book a hospital or clinic appointment, or arrange an admission, without working through phone lines. We check what is available and confirm the appointment under your name, and the service is free to you.",
    "includes": [
     "A specialist clinic appointment",
     "Arranging a hospital admission for surgery or treatment",
@@ -961,10 +961,10 @@ export const SERVICE_CONTENT = {
     },
     {
      "t": "You pay",
-     "d": "You pay the hospital or clinic at its own rates. The booking is free."
+     "d": "You pay the hospital or clinic at its own rates. The booking is free to you."
     }
    ],
-   "price": "Booking is free. You pay the hospital or clinic directly at its rates and per your insurance cover. If there is a booking fee or an admission deposit, we tell you before confirming.",
+   "price": "The booking is free: you pay us nothing. The doctor's fee is paid at the clinic, and the hospital bill is paid to the hospital directly at its rates and per your insurance cover; our commission is arranged with the hospital. If there is an admission deposit, we tell you before confirming.",
    "areas_note": "Hospitals and clinics across greater Beirut. If you want a specific hospital, name it in the request.",
    "faq": [
     {
@@ -989,7 +989,7 @@ export const SERVICE_CONTENT = {
     },
     {
      "q": "What does it cost?",
-     "a": "The booking is free and you pay the hospital at its rates. We tell you if a booking fee or deposit applies."
+     "a": "The booking is free to you. The doctor's fee and the hospital bill are paid to the hospital or clinic at their rates, and our commission is arranged with them. We tell you before confirming if a deposit applies."
     }
    ]
   }
@@ -1027,7 +1027,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع قبل الرحلة أو حسب الاتفاق، وما في مبالغ زيادة عالبرنامج."
     }
    ],
-   "price": "السعر بيغطي النقل والبرنامج لكل شخص. الدخوليات والأكل والمرشد اختياريين وبيتنذكروا بالسعر قبل التأكيد.",
+   "price": "السعر بيغطي النقل والبرنامج لكل شخص. الدخوليات على المواقع والمعالم بتنحسب منفصل، والأكل والمرشد إذا ما كانوا ضمن البرنامج بيتنذكروا بالسعر قبل التأكيد.",
    "areas_note": "الانطلاق من بيروت. للانطلاق من منطقة تانية، اكتبها بالطلب ومنعدّل السعر.",
    "faq": [
     {
@@ -1088,7 +1088,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment before the trip or as agreed, with nothing added beyond the programme."
     }
    ],
-   "price": "The price covers transport and the programme per person. Entry tickets, food and a guide are optional and stated in the price before confirming.",
+   "price": "The price covers transport and the programme per person. Entry tickets to sites and landmarks are separate, and food or a guide, when not part of the programme, are stated in the price before confirming.",
    "areas_note": "Departure from Beirut. To start elsewhere, write it in the request and we adjust the price.",
    "faq": [
     {
@@ -1151,7 +1151,7 @@ export const SERVICE_CONTENT = {
      "d": "سعر التذكرة مع خدمة ثابتة، والكل بيكون مذكور قبل الحجز."
     }
    ],
-   "price": "في خدمة ثابتة على كل تذكرة، بتتحدد وتنذكر قبل الحجز. سعر التذكرة بيرجع للمشغّل وبيتغيّر حسب الموسم والتوفر، وما منحجز قبل موافقتك عالسعر الكامل.",
+   "price": "رسم الخدمة $20 على كل تذكرة، بينذكر قبل الحجز. سعر التذكرة نفسها بيرجع للمشغّل وبيتغيّر حسب الموسم والتوفر، وما منحجز قبل موافقتك عالسعر الكامل. الوزن الزايد واختيار المقعد والخدمات الإضافية بتنحسب منفصل.",
    "areas_note": "الخدمة أونلاين، وما بتحتاج حضور. للمساعدة الشخصية، منقدر نرتب موعد.",
    "faq": [
     {
@@ -1212,7 +1212,7 @@ export const SERVICE_CONTENT = {
      "d": "The ticket price plus a fixed service fee, all stated before booking."
     }
    ],
-   "price": "There is a fixed service fee per ticket, set and stated before booking. The ticket price belongs to the airline and moves with season and availability, and we never book before you agree the full price.",
+   "price": "The service fee is $20 per ticket and is stated before booking. The ticket price itself belongs to the airline and moves with season and availability, and we never book before you agree the full price. Extra baggage, seat choice and add-ons are separate.",
    "areas_note": "The service is online and needs no visit. For hands-on help we can arrange an appointment.",
    "faq": [
     {
@@ -1275,7 +1275,7 @@ export const SERVICE_CONTENT = {
      "d": "منخلّص جمركياً ومنسلّم، وبتدفع حسب الاتفاق."
     }
    ],
-   "price": "السعر بيغطي الشحن للمتر المكعب أو الوزن حسب نوع الشحنة. التخليص الجمركي والرسوم والتأمين والتوصيل النهائي بينذكروا بشكل منفصل قبل التأكيد.",
+   "price": "السعر بيغطي الشحن البحري الجزئي (LCL) للمتر المكعب. التخليص الجمركي والرسوم والتأمين والتوصيل من المرفأ لآخر عنوان بينذكروا بشكل منفصل قبل التأكيد.",
    "areas_note": "من وإلى لبنان. التوصيل داخل لبنان مشمول أو بينحسب حسب المنطقة.",
    "faq": [
     {
@@ -1336,7 +1336,7 @@ export const SERVICE_CONTENT = {
      "d": "We clear customs and deliver, and you pay as agreed."
     }
    ],
-   "price": "The price covers freight by cubic metre or weight depending on the cargo. Customs clearance, duties, insurance and final delivery are stated separately before confirming.",
+   "price": "The price covers sea LCL freight per cubic metre. Customs clearance, duties, insurance and delivery from the port to the final address are stated separately before confirming.",
    "areas_note": "To and from Lebanon. Delivery inside Lebanon is included or priced by area.",
    "faq": [
     {
@@ -1523,7 +1523,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع بعد الجلسة، والسعر بيكون مذكور قبلها."
     }
    ],
-   "price": "السعر بيغطي جلسة استشارة بالمدة المتفق عليها. قراءة عقود طويلة أو متابعة قانونية بعد الجلسة بينحسبوا منفصل وبموافقتك.",
+   "price": "الاستشارة مجانية: ما بتدفعي شي لبيرانا على الجلسة. شغل العقار نفسه — إيجار، شراء، أو متابعة عقد — بيتقاضى عليه عمولة من الصفقة، وبتنذكر نسبتك قبل أي التزام.",
    "areas_note": "الجلسات أونلاين أو ببيروت. اختار اللي بناسبك بالطلب.",
    "faq": [
     {
@@ -1584,7 +1584,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment after the session, at the price stated before it."
     }
    ],
-   "price": "The price covers one session of the agreed length. Reading long contracts, or legal follow-up after the session, is priced separately with your agreement.",
+   "price": "The consultation is free: you pay us nothing for the session. The property work itself — a rent, a purchase, or following a contract through — carries a commission on the deal, and the rate is told to you before you commit.",
    "areas_note": "Sessions online or in Beirut. Choose what suits you in the request.",
    "faq": [
     {
@@ -1771,7 +1771,7 @@ export const SERVICE_CONTENT = {
      "d": "الدفع بعد الجلسة، والسعر مذكور قبلها."
     }
    ],
-   "price": "السعر بيغطي جلسة استشارة بالمدة المتفق عليها. الدروس الخاصة أو المتابعة الأسبوعية بينحسبوا منفصل.",
+   "price": "السعر بيغطي ساعة استشارة أو متابعة دراسية. الدروس الخاصة الإضافية والمتابعة الأسبوعية بينحسبوا منفصل، والمواد والكتب مش مشمولة.",
    "areas_note": "الجلسات أونلاين أو ببيروت. اختار اللي بناسبك.",
    "faq": [
     {
@@ -1832,7 +1832,7 @@ export const SERVICE_CONTENT = {
      "d": "Payment after the session, at the price stated before it."
     }
    ],
-   "price": "The price covers one consultation of the agreed length. Private lessons or weekly follow-up are charged separately.",
+   "price": "The price covers one hour of advice or study follow-up. Extra private lessons and weekly follow-up are charged separately, and books and materials are not included.",
    "areas_note": "Sessions online or in Beirut. Choose what suits you.",
    "faq": [
     {

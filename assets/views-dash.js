@@ -1,7 +1,7 @@
 /* بيرانا بلس — worker, seller, admin */
 import { t, S, esc, money, fmtDate, fmtDateTime, rel, icon, toast, sheet, go, topbar, tabbar, isAr, render } from './core.js';
-import { api, uploadPhoto, SERVICES, AREAS, SHIP_STAGES, svc, areaOf, fieldsFor } from './db.js';
-import { me, loadMe } from './views.js';
+import { api, uploadPhoto, SERVICES, AREAS, SHIP_STAGES, svc, areaOf, fieldsFor, split } from './db.js';
+import { me, loadMe, moneyLines, unitLabel } from './views.js';
 
 const L = (o) => isAr() ? o.ar : o.en;
 const svcName = (c) => L(svc(c));
@@ -46,9 +46,12 @@ export async function workView() {
             <input name="price_note" placeholder="${isAr() ? 'مثال: من 15$ بالساعة' : 'e.g. from $15/hour'}"></div>
           <div class="field"><label>${esc(t('availability'))}</label>
             <input name="availability" placeholder="${isAr() ? 'مثال: صباحاً، الاثنين للسبت' : 'e.g. mornings, Mon–Sat'}"></div>
-          <div class="field"><label>${esc(t('docs'))} <span class="muted">(${esc(t('optional'))})</span></label>
-            <input type="file" name="docs" accept="image/*,application/pdf">
-            <span class="hint">${esc(t('docs_hint'))}</span></div>
+          <div class="field"><label>${esc(isAr() ? 'صورة الهوية' : 'Photo of your ID')} <span class="muted">(${esc(t('optional'))})</span></label>
+            <input type="file" name="id_doc" accept="image/*">
+            <span class="hint">${esc(isAr() ? 'اختيارية: منطلبها بس لأنها بتزيد ثقة الزبونة وبتفتحلك شغل أكتر. فيك تسجّلي وتنقبلي وتشتغلي بدونها، وبتضيفيها بعدين من ملفك.' : 'Optional: we ask only because it raises client trust and brings more work. You can register, be approved and work without it, and add it later from your profile.')}</span></div>
+          <div class="field" id="lic-box" style="display:none"><label>${esc(isAr() ? 'صورة الترخيص' : 'Licence photo')}</label>
+            <input type="file" name="licence" accept="image/*,application/pdf">
+            <span class="hint">${esc(isAr() ? 'مطلوبة للاستشارات الطبية والنفسية بس، لأن القانون بيطلب شخص مرخّص.' : 'Required only for medical and psychological consultations, because the law requires a licensed person.')}</span></div>
           <button class="btn btn-gold btn-block" type="submit">${esc(t('submit_application'))}</button>
         </form>
       </div>`,
@@ -71,25 +74,33 @@ export async function workView() {
         ['svcs', 'ars'].forEach(g => document.querySelectorAll('#' + g + ' button').forEach(b => b.addEventListener('click', () => {
           const v = b.dataset.v, set = sel[g];
           if (set.has(v)) { set.delete(v); b.classList.remove('on'); } else { set.add(v); b.classList.add('on'); }
-          if (g === 'svcs') paintCat();
+          if (g === 'svcs') {
+            paintCat();
+            const lb = document.getElementById('lic-box');
+            if (lb) lb.style.display = [...sel.svcs].some(c => (svc(c) || {}).licence_required) ? '' : 'none';
+          }
         })));
         document.getElementById('f-work').addEventListener('submit', async (e) => {
           e.preventDefault();
           if (!sel.svcs.size) return toast(t('required'), 'err');
           if (!sel.ars.size) return toast(t('required'), 'err');
           const fd = new FormData(e.target);
-          const file = fd.get('docs');
-          let docs = [];
-          if (file && file.size) {
-            if (file.size > 2 * 1024 * 1024) return toast(isAr() ? 'الملف أكبر من 2 ميغا' : 'File over 2 MB', 'err');
-            docs = [{ name: file.name, size: file.size }];
-          }
+          const licFile = fd.get('licence');
+          const idFile = fd.get('id_doc');
+          const docs = [];
           const btn0 = e.target.querySelector('button[type=submit]');
           const needsLicence = [...sel.svcs].some(c => (svc(c) || {}).licence_required);
           let licenceUrl = '';
           if (needsLicence) {
-            if (!(file && file.size)) return toast(isAr() ? 'الاستشارة الطبية والنفسية بدها صورة الترخيص قبل النشر' : 'Medical and psychological consultations need the licence file before going live', 'err');
-            try { licenceUrl = await uploadPhoto(file); } catch (err) { return toast(isAr() ? 'ما قدرنا نرفع الترخيص، جرّب مرة تانية' : 'Could not upload the licence, try again', 'err'); }
+            if (!(licFile && licFile.size)) return toast(isAr() ? 'الاستشارة الطبية والنفسية بدها صورة الترخيص قبل النشر' : 'Medical and psychological consultations need the licence file before going live', 'err');
+            try { licenceUrl = await uploadPhoto(licFile); } catch (err) { return toast(isAr() ? 'ما قدرنا نرفع الترخيص، جرّب مرة تانية' : 'Could not upload the licence, try again', 'err'); }
+          }
+          let idDoc = '';
+          if (idFile && idFile.size) {
+            if (idFile.size > 6 * 1024 * 1024) return toast(isAr() ? 'الصورة أكبر من 6 ميغا' : 'Image over 6 MB', 'err');
+            btn0.disabled = true; btn0.textContent = t('uploading');
+            try { idDoc = await uploadPhoto(idFile); } catch (err) { idDoc = ''; }
+            btn0.textContent = t('submit_application');
           }
           btn0.disabled = true;
           for (const code of [...sel.svcs].filter(c => fieldsFor(c))) {
@@ -108,7 +119,8 @@ export async function workView() {
           try {
             await api.rpc('worker_apply', {
               token: S.token, services: [...sel.svcs], areas: [...sel.ars],
-              price_note: fd.get('price_note'), availability: fd.get('availability'), docs
+              price_note: fd.get('price_note'), availability: fd.get('availability'), docs,
+              id_doc: idDoc || null
             });
             await loadMe();
             toast(t('application_sent'));
@@ -147,6 +159,12 @@ export async function workView() {
       <div class="small muted" style="margin:6px 0 10px">${esc(o.request_code)} · ${esc(areaName(o.area || (o.area_label && (o.area_label.code || o.area_label))))} · ${esc(fmtDate(o.date))} · ${esc(slotLabel(o.slot))}</div>
       <div class="small">${esc(o.address || (isAr() ? 'بمركز — الزبونة بتجي عالمكان' : 'At a centre — the client comes to the venue'))}</div>
       ${o.notes ? `<div class="small muted" style="margin-top:4px">${esc(o.notes)}</div>` : ''}
+      ${(svc(o.service) || {}).centre_only || (svc(o.service) || {}).price_from === 0
+        ? `<p class="small muted" style="margin-top:10px">${esc(isAr() ? 'الحجز مجاني على الزبونة، والدفع بينحدد مع المركز. المكتب بيثبّت معك المبلغ قبل الجلسة.' : 'The booking is free to the client and the payment is set with the centre. The office fixes the amount with you before the session.')}</p>`
+        : moneyLines((svc(o.service) || {}).price_from || 0, {
+            unit: unitLabel(o.service),
+            note: isAr() ? 'السعر المبدئي — المكتب بيثبّت السعر النهائي بعد تفاصيل الشغل.' : 'The starting price — the office sets the final one once it has the details.'
+          })}
       <div class="row" style="margin-top:12px;gap:8px">
         <button class="btn btn-gold btn-sm" style="flex:1" data-accept="${esc(o.id)}">${esc(t('accept'))}</button>
         <button class="btn btn-outline btn-sm" style="flex:1" data-decline="${esc(o.id)}">${esc(t('decline'))}</button>
@@ -156,7 +174,8 @@ export async function workView() {
   const jobHtml = jobs.length ? jobs.map(j => `
     <a class="item" href="#/track/${esc(j.code)}">
       <span class="ic">${icon(svc(j.service).icon)}</span>
-      <div class="tx"><b>${esc(svcName(j.service))}</b><span>${esc(j.code)} · ${esc(areaName(j.area))} · ${esc(fmtDate(j.date || j.created_at))}</span></div>
+      <div class="tx"><b>${esc(svcName(j.service))}</b><span>${esc(j.code)} · ${esc(areaName(j.area))} · ${esc(fmtDate(j.date || j.created_at))}</span>
+        <span style="display:block;font-weight:700;color:var(--navy);margin-top:2px">${esc(isAr() ? 'بتاخدي' : 'You receive')} ${esc(money(split(j.price || (svc(j.service) || {}).price_from || 0).net))}</span></div>
       <div class="end">${chip(j.status)}</div>
     </a>`).join('') : `<div class="empty">${icon('list')}<b>${esc(t('none'))}</b></div>`;
 
@@ -561,6 +580,12 @@ export async function adminView(params) {
           if (!need) return '';
           return `<div class="kv"><span>${esc(isAr() ? 'الترخيص' : 'Licence')}</span><b style="color:${lic.length ? 'var(--ok)' : 'var(--coral)'}">${lic.length ? (isAr() ? 'مرفق — تأكّد منه قبل الموافقة' : 'Attached — check it before approving') : (isAr() ? 'غير مرفق' : 'Not attached')}</b></div>
             ${lic.map(d => `<a href="${esc(d.licence)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="margin-top:6px;display:inline-block">${esc(isAr() ? 'افتح الترخيص' : 'Open licence')}</a>`).join('')}`; })()}
+        <div class="kv"><span>${esc(isAr() ? 'الهوية' : 'ID')}</span><b style="color:${w.id_verified ? 'var(--ok)' : 'inherit'}">${esc(w.id_verified ? (isAr() ? 'موثّقة' : 'Verified') : (w.id_uploaded ? (isAr() ? 'مرفوعة — غير مؤكدة' : 'Uploaded — not confirmed') : (isAr() ? 'ما في هوية — اختياري' : 'No ID — optional')))}</b></div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          ${w.id_verified
+            ? `<button class="btn btn-outline btn-sm" data-wver="${esc(w.id)}" data-v="0">${esc(isAr() ? 'شيل التوثيق' : 'Remove verification')}</button>`
+            : (w.id_uploaded ? `<button class="btn btn-outline btn-sm" data-wver="${esc(w.id)}" data-v="1">${esc(isAr() ? 'أكّد الهوية' : 'Confirm the ID')}</button>` : '')}
+        </div>
         <div class="kv"><span>${esc(t('your_areas'))}</span><b>${esc(w.areas.map(areaName).join('، '))}</b></div>
         ${w.price_note ? `<div class="kv"><span>${esc(t('price_note'))}</span><b>${esc(w.price_note)}</b></div>` : ''}
         ${(w.docs || []).filter(d => d && d.kind === 'profile').map(d => {
@@ -695,6 +720,12 @@ export async function adminView(params) {
       document.querySelectorAll('[data-wdec]').forEach(b => b.addEventListener('click', async () => {
         await rpc('admin_worker_decide', { worker_id: b.dataset.wdec, status: b.dataset.v }); toast(t('saved')); render();
       }));
+      document.querySelectorAll('[data-wver]').forEach(b => b.addEventListener('click', async () => {
+        try {
+          await rpc('admin_worker_verify', { worker_id: b.dataset.wver, verified: b.dataset.v === '1' });
+          toast(t('saved')); render();
+        } catch (err) { toast(isAr() ? 'ما في صورة هوية على الملف' : 'No ID on file to verify', 'err'); }
+      }));
       document.querySelectorAll('[data-sdec]').forEach(b => b.addEventListener('click', async () => {
         await rpc('admin_seller_decide', { seller_id: b.dataset.sdec, status: b.dataset.v }); toast(t('saved')); render();
       }));
@@ -766,6 +797,65 @@ export async function adminView(params) {
           }
         });
         toast(t('saved')); render();
+      });
+    }
+  };
+}
+
+/* ---------------- WORKER: identity document (optional) ---------------- */
+export async function idView() {
+  await loadMe();
+  if (!me()) { go('/login?next=/work/id'); return { html: '' }; }
+  const w = me().worker;
+  if (!w) { go('/work'); return { html: '' }; }
+  const ar = isAr();
+  const verified = !!w.id_verified;
+  const uploaded = !!w.id_uploaded;
+  const state = verified ? (ar ? 'موثقة' : 'Verified')
+    : uploaded ? (ar ? 'مرفوعة — بانتظار تأكيد المكتب' : 'Uploaded — awaiting confirmation')
+      : (ar ? 'ما في هوية مرفوعة' : 'No ID on file');
+  return {
+    html: `<div class="view no-nav">
+      ${topbar({ back: '/work' })}
+      <div style="padding:22px 18px 4px">
+        <div class="latin" style="font-size:10px;color:var(--gold);letter-spacing:.2em">${esc(ar ? 'اختياري' : 'OPTIONAL')}</div>
+        <h1 style="font-family:'Amiri',serif;font-size:25px;margin-top:4px">${esc(ar ? 'توثيق الهوية' : 'Identity verification')}</h1>
+        <p class="small muted" style="margin-top:6px;line-height:1.65">${esc(ar
+          ? 'ما في شي بالتطبيق بيتوقف على الهوية: بتسجّلي وبتنقبلي وبتشتغلي بدونها. منطلبها بس لأنها بتزيد ثقة الزبونة وبتفتحلك شغل أكتر. الصورة بتضل عند المكتب وما بتنعرض عاللائحة العامة ولا بلائحة العاملات — اللي بيظهر بس شارة «موثقة».'
+          : 'Nothing in the app waits on the ID: you can register, be approved and take jobs without it. We ask only because it raises client trust and brings you more work. The photo stays with the office and is never shown in the public list or the admin list. Only a "Verified" badge shows.')}</p>
+      </div>
+      <div class="section">
+        <div class="card card-pad">
+          <div class="kv"><span>${esc(ar ? 'الحالة' : 'Status')}</span><b style="color:${verified ? 'var(--ok)' : 'inherit'}">${esc(state)}</b></div>
+        </div>
+        <form class="form" id="f-id" style="margin-top:12px">
+          <div class="field"><label>${esc(ar ? 'صورة الهوية' : 'Photo of your ID')}</label>
+            <input type="file" name="id_doc" accept="image/*">
+            <span class="hint">${esc(ar ? 'صورة واضحة للوجه. ما بتنعرض عاللائحة العامة ولا بلائحة العاملات.' : 'A clear photo of the front. It is never shown in the public or admin lists.')}</span></div>
+          <button class="btn btn-gold btn-block" type="submit">${esc(uploaded ? (ar ? 'استبدلي الصورة' : 'Replace the photo') : (ar ? 'ارفعي الصورة' : 'Upload the photo'))}</button>
+          <a class="btn btn-outline btn-block" href="#/work" style="margin-top:10px">${esc(ar ? 'تخطّي — رجع لملفي' : 'Skip — back to my profile')}</a>
+        </form>
+      </div>
+    </div>`,
+    after() {
+      const f = document.getElementById('f-id');
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = new FormData(f).get('id_doc');
+        if (!file || !file.size) return toast(ar ? 'اختاري صورة أولاً' : 'Choose a photo first', 'err');
+        if (file.size > 6 * 1024 * 1024) return toast(ar ? 'الصورة أكبر من 6 ميغا' : 'Image over 6 MB', 'err');
+        const b = f.querySelector('button[type=submit]');
+        b.disabled = true; b.textContent = t('uploading');
+        try {
+          const url = await uploadPhoto(file);
+          await api.rpc('worker_set_id', { token: S.token, id_doc: url });
+          await loadMe();
+          toast(ar ? 'وصلت الصورة، المكتب بيتأكد منها' : 'Uploaded. The office will confirm it.');
+          render();
+        } catch (err) {
+          b.disabled = false; b.textContent = ar ? 'ارفعي الصورة' : 'Upload the photo';
+          toast(t('err_generic'), 'err');
+        }
       });
     }
   };

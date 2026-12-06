@@ -1,7 +1,8 @@
 /* بيرانا بلس — views */
 import { t, S, esc, money, fmtDate, fmtDateTime, rel, icon, toast, sheet, go, topbar, tabbar, brandMark, isAr, APP, setLang, render, refreshBell } from './core.js';
-import { api, uploadPhoto, SERVICES, AREAS, SHIP_STAGES, svc, areaOf } from './db.js';
+import { api, uploadPhoto, SERVICES, AREAS, SHIP_STAGES, svc, areaOf, split, commissionRate } from './db.js';
 import { SERVICE_CONTENT } from './service-content.js';
+import { WORKER_PAGE } from './worker-content.js';
 
 const L = (o) => isAr() ? o.ar : o.en;
 const svcName = (c) => L(svc(c));
@@ -9,6 +10,31 @@ const areaName = (c) => L(areaOf(c));
 const stLabel = (s) => t('st_' + s) === 'st_' + s ? s : t('st_' + s);
 const SLOT = { morning: { ar: 'صباحاً (8–12)', en: 'Morning (8–12)' }, afternoon: { ar: 'بعد الظهر (12–4)', en: 'Afternoon (12–4)' }, evening: { ar: 'مساءً (4–8)', en: 'Evening (4–8)' }, asap: { ar: 'بأسرع وقت', en: 'As soon as possible' } };
 const slotLabel = (s) => (SLOT[s] ? L(SLOT[s]) : (s || ''));
+
+/* three lines, plain numbers: what the customer pays, what the company takes, what the worker gets */
+export const moneyLines = (total, opts) => {
+  const o = opts || {};
+  const s = split(total);
+  const unit = o.unit ? ' ' + o.unit : '';
+  return `<div class="money">
+    <div class="mrow"><span>${esc(isAr() ? 'الزبونة بتدفع' : 'Customer pays')}</span><b dir="ltr">${esc(money(s.total) + unit)}</b></div>
+    <div class="mrow"><span>${esc(isAr() ? `عمولة الشركة ${s.rate}%` : `Company commission ${s.rate}%`)}</span><b dir="ltr">-${esc(money(s.cut))}</b></div>
+    <div class="mrow tot"><span>${esc(isAr() ? 'إنتي بتاخدي' : 'You receive')}</span><b dir="ltr">${esc(money(s.net) + unit)}</b></div>
+    ${o.note ? `<div class="mnote">${esc(o.note)}</div>` : ''}
+  </div>`;
+};
+export const unitLabel = (code) => {
+  const ar = isAr();
+  const u = {
+    cleaning: ar ? 'بالساعة' : 'per hour', nursing: ar ? 'بالزيارة' : 'per visit',
+    maintenance: ar ? 'بالزيارة' : 'per visit', logistics: ar ? 'بالتوصيلة' : 'per delivery',
+    models: ar ? 'بالساعة' : 'per hour', restaurant_work: ar ? 'بالشيفت' : 'per shift',
+    consult_realestate: ar ? 'بالجلسة' : 'per session', consult_medical: ar ? 'بالاستشارة' : 'per consultation',
+    consult_education: ar ? 'بالساعة' : 'per hour', consult_psych: ar ? 'بالجلسة' : 'per session',
+    consult_other: ar ? 'بالجلسة' : 'per session', massage: ar ? 'بالجلسة' : 'per session'
+  };
+  return u[code] || '';
+};
 const CHIP = { new: 'plain', routing: 'warn', assigned: 'navy', accepted: 'navy', onway: 'warn', arrived: 'warn', working: 'navy', done: 'ok', cancelled: 'coral', placed: 'plain', confirmed: 'navy', delivered: 'warn', completed: 'ok', pending: 'warn', approved: 'ok', rejected: 'coral', active: 'ok', hidden: 'plain', in_transit: 'navy', open: 'warn' };
 const chip = (s) => `<span class="chip ${CHIP[s] || 'plain'}">${esc(stLabel(s))}</span>`;
 
@@ -33,7 +59,7 @@ export async function workersView() {
         ${w.photo ? `<img src="${esc(w.photo)}" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover;flex:0 0 auto">`
           : `<span style="width:54px;height:54px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy);flex:0 0 auto">${icon('user')}</span>`}
         <div style="flex:1;min-width:0">
-          <b style="font-size:15px">${esc(w.name || '')}</b>
+          <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:15px">${esc(w.name || '')}</b>${w.id_verified ? `<span class="chip ok">${icon('check')} ${esc(isAr() ? 'موثقة' : 'Verified')}</span>` : ''}</div>
           <div class="tiny muted" style="margin-top:2px">${esc((w.services || []).map(svcName).join(' · '))}</div>
           <div class="tiny muted" style="margin-top:2px">${esc((w.areas || []).map(areaName).join('، '))}</div>
         </div>
@@ -48,6 +74,13 @@ export async function workersView() {
       <div style="padding:20px 16px 4px">
         <h1 style="font-family:'Amiri',serif;font-size:26px">${esc(t('workers_public'))}</h1>
         <p class="small muted" style="margin-top:2px">${esc(isAr() ? 'اختار الخدمة واطلب، ومنوصلك بعاملة من هاللائحة.' : 'Pick a service and request - we send one of these workers.')}</p>
+      </div>
+      <div style="padding:10px 16px 0">
+        <div class="card card-pad" style="background:linear-gradient(100deg,#0F2743,#16334F);color:#fff;border-color:rgba(200,162,74,.35)">
+          <b style="font-size:15px">${esc(isAr() ? 'بدك تشتغلي مع بيرانا؟' : 'Want to work with Pirana?')}</b>
+          <p class="small" style="color:rgba(255,255,255,.72);margin:6px 0 10px">${esc(isAr() ? 'سجّلي، نوثّق ملفك، وبتوصلك عروض شغل بمنطقتك.' : 'Register, get verified, and receive job offers in your area.')}</p>
+          <a class="btn btn-gold btn-sm" href="#/join">${esc(isAr() ? 'اعرفي أكتر وسجّلي' : 'Learn more and register')}</a>
+        </div>
       </div>
       <div class="section" style="padding-top:10px;display:flex;flex-direction:column;gap:10px">
         ${rows.length ? rows.map(card).join('') : `<div class="empty">${icon('user')}<b>${esc(t('workers_empty'))}</b><p class="small">${esc(t('workers_empty_p'))}</p><a class="btn btn-gold btn-sm" href="#/work" style="margin-top:10px">${esc(t('become_worker'))}</a></div>`}
@@ -504,6 +537,16 @@ export async function trackView(params) {
           ${r.price ? `<div class="kv"><span>${esc(t('price'))}</span><b>${money(r.price)}</b></div>` : ''}
         </div>
       </div>
+      ${isAssignedWorker ? `<div class="section" style="padding-top:0">
+        <div class="card card-pad">
+          <div class="section-head" style="margin-bottom:8px"><h2 style="font-size:16px">${esc(isAr() ? 'المال — بكل وضوح' : 'The money, plainly')}</h2></div>
+          ${moneyLines(r.price || (svc(r.service) || {}).price_from || 0, {
+            unit: unitLabel(r.service),
+            note: r.price ? (isAr() ? 'السعر النهائي اللي حطّه المكتب.' : 'The final price the office set.')
+                          : (isAr() ? 'السعر المبدئي — المكتب بيثبّت السعر النهائي بعد تفاصيل الشغل.' : 'The starting price — the office sets the final one once it has the details.')
+          })}
+        </div>
+      </div>` : ''}
       <div class="section">
         <div class="section-head"><h2 style="font-size:19px">${esc(t('status'))}</h2></div>
         <div class="card card-pad">
@@ -669,7 +712,7 @@ export async function workerProfileView(params) {
           ${gal.length
         ? `<img src="${esc(gal[0])}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid rgba(200,162,74,.5)">`
         : `<div style="width:64px;height:64px;border-radius:50%;background:rgba(200,162,74,.16);border:1px solid rgba(200,162,74,.4);display:grid;place-items:center;color:var(--gold-2)">${icon('user')}</div>`}
-          <div><b style="font-size:19px;color:#fff">${esc(w.name)}</b>
+          <div><b style="font-size:19px;color:#fff">${esc(w.name)}</b>${w.id_verified ? `<span class="chip ok" style="margin-inline-start:6px">${esc(isAr() ? 'موثقة' : 'Verified')}</span>` : ''}
             <div class="small" style="color:var(--gold-2)">${stars(w.rating)} <span style="color:rgba(255,255,255,.7)">${w.rating ? w.rating : ''} ${w.rating_count ? '(' + w.rating_count + ')' : ''}</span></div>
             ${w.price_note ? `<div class="tiny" style="color:rgba(255,255,255,.6)">${esc(w.price_note)}</div>` : ''}
           </div>
@@ -1003,6 +1046,9 @@ export async function accountView() {
               <div class="tx"><b>${esc(t(k + '_mode'))}</b><span>${on ? (isAr() ? 'مفعّل' : 'Active') : (isAr() ? 'اضغط للتفعيل' : 'Tap to enable')}</span></div>
               <div class="end">${on ? `<span class="chip ok">${icon('check')}</span>` : `<span class="chip plain">${icon('plus')}</span>`}</div>
             </a>`).join('')}
+          ${a.modes.worker ? `<a class="item" href="#/work/id"><span class="ic">${icon('doc')}</span>
+            <div class="tx"><b>${esc(isAr() ? 'توثيق الهوية' : 'Identity verification')}</b><span>${esc(isAr() ? 'اختيارية — بتزيد ثقتك وبتفتحلك شغل أكتر' : 'Optional — raises trust and brings more work')}</span></div>
+            <div class="end"><span class="chip ${(ME.worker && ME.worker.id_verified) ? 'ok' : 'plain'}">${(ME.worker && ME.worker.id_verified) ? (isAr() ? 'موثقة' : 'Verified') : (isAr() ? 'اختياري' : 'Optional')}</span></div></a>` : ''}
           ${a.is_admin ? `<a class="item" href="#/admin"><span class="ic" style="background:rgba(10,27,47,.08)">${icon('spark')}</span>
             <div class="tx"><b>${esc(t('admin'))}</b><span>${esc(t('admin_p'))}</span></div>
             <div class="end"><span class="chip navy">${icon('arrow')}</span></div></a>` : ''}
@@ -1111,6 +1157,100 @@ export async function serviceView(params) {
         <a class="btn btn-gold btn-block" href="#/request/${code}">${icon('spark')} ${esc(ar ? 'اطلب هالخدمة' : 'Request this service')}</a>
       </div>
       ${tabbar('home')}
+    </div>`
+  };
+}
+
+/* ---------------- WORKER PAGE (explains the workforce side) ---------------- */
+export async function joinView() {
+  const ar = isAr();
+  const d = WORKER_PAGE[ar ? 'ar' : 'en'];
+  const cats = SERVICES.filter((x) => x.needs_worker).map((x) => {
+    const c = d.categories[x.code] || {};
+    const price = svcPrice(x);
+    return `<div class="wcat">
+      <img class="wcat-img" src="assets/img/${esc(x.code)}.webp" alt="${esc(ar ? x.ar : x.en)}" width="720" height="540" loading="lazy" decoding="async">
+      <div class="wcat-body">
+        <div class="row" style="gap:10px;align-items:center">
+          <div style="flex:1;min-width:0">
+            <b style="font-size:14.5px">${esc(ar ? x.ar : x.en)}</b>
+            <div class="tiny muted">${esc(ar ? x.sub_ar : x.sub_en)}</div>
+          </div>
+          ${price ? `<span class="chip">${esc(price)}</span>` : ''}
+        </div>
+        <p class="small" style="margin:8px 0 0">${esc(c.what || '')}</p>
+      </div>
+    </div>`;
+  }).join('');
+  const steps = d.steps.map((x, i) => `
+      <li class="step-item"><span class="num">${i + 1}</span><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('');
+  const docs = d.docs.map((x) => `
+      <li class="sp-doc"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join('');
+  const job = d.job.map((x, i) => `
+      <li class="step-item"><span class="num">${i + 1}</span><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('');
+  const faq = d.faq.map((x) => `
+      <details class="faq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('');
+  const exRows = SERVICES.filter((x) => x.needs_worker && !x.custom && x.price_from > 0 && !x.centre_only).map((x) => `
+    <div class="mcard">
+      <div class="row between" style="align-items:center;margin-bottom:6px"><b style="font-size:13.5px">${esc(ar ? x.ar : x.en)}</b><span class="chip">${esc(svcPrice(x))}</span></div>
+      ${moneyLines(x.price_from, { unit: unitLabel(x.code) })}
+    </div>`).join('');
+  return {
+    html: `<div class="view svc-page">
+      ${topbar({ back: '/' })}
+      <div class="sp-hero">
+        <img src="assets/img/workers-hero.webp" alt="" width="1200" height="675" fetchpriority="high">
+        <div class="sp-hero-in">
+          <span class="sp-kicker">${esc(d.kicker)}</span>
+          <h1>${esc(d.title)}</h1>
+          <span class="sp-sub">${esc(d.sub)}</span>
+        </div>
+      </div>
+      <div class="sp-body">
+        <p class="sp-intro">${esc(d.intro)}</p>
+
+        <h2 class="sp-h2">${esc(d.who_h)}</h2>
+        <p class="sp-intro" style="font-size:13.5px">${esc(d.who_p)}</p>
+
+        <h2 class="sp-h2">${esc(d.what_h)}</h2>
+        <div class="wcats">${cats}</div>
+
+        <h2 class="sp-h2">${esc(d.pay_h)}</h2>
+        <div class="card card-pad sp-price-card">
+          ${d.pay.map((x) => `<p style="margin:0 0 8px">${esc(x)}</p>`).join('')}
+        </div>
+
+        <h2 class="sp-h2">${esc(d.money_h)}</h2>
+        <p class="sp-intro" style="font-size:13.5px">${esc(d.money_p)}</p>
+        <div class="money-line">${esc(ar ? `الشركة بتاخد ${commissionRate()}% وإنتي بتاخدي الباقي.` : `The company takes ${commissionRate()}% and you keep the rest.`)}</div>
+        <div class="mcards">${exRows}</div>
+        <div class="mcard" style="margin-top:10px">
+          <div class="row between" style="align-items:center;margin-bottom:6px"><b style="font-size:13.5px">${esc(ar ? 'مساج' : 'Massage')}</b><span class="chip">${esc(svcPrice(svc('massage')))}</span></div>
+          <p class="small" style="margin:0">${esc(d.massage_note)}</p>
+        </div>
+        <div class="mcard" style="margin-top:10px">
+          <div class="row between" style="align-items:center;margin-bottom:6px"><b style="font-size:13.5px">${esc(ar ? 'تسويق ملابس أونلاين' : 'Online clothes marketing')}</b><span class="chip">${esc(svcPrice(svc('clothes_marketing')))}</span></div>
+          <p class="small" style="margin:0">${esc(d.clothes_note)}</p>
+        </div>
+        <p class="tiny muted" style="margin-top:10px">${esc(d.money_note)}</p>
+
+        <h2 class="sp-h2">${esc(d.steps_h)}</h2>
+        <ol class="sp-steps">${steps}</ol>
+
+        <h2 class="sp-h2">${esc(d.docs_h)}</h2>
+        <ul class="sp-docs">${docs}</ul>
+
+        <h2 class="sp-h2">${esc(d.job_h)}</h2>
+        <ol class="sp-steps">${job}</ol>
+
+        <h2 class="sp-h2">${esc(d.faq_h)}</h2>
+        <div class="sp-faq">${faq}</div>
+        <p class="small muted" style="margin:16px 0 0">${esc(d.cta_note)}</p>
+      </div>
+      <div class="sp-cta">
+        <a class="btn btn-gold btn-block" href="#/work">${icon('user')} ${esc(d.cta)}</a>
+      </div>
+      ${tabbar('work')}
     </div>`
   };
 }
