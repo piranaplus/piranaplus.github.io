@@ -119,6 +119,23 @@ export const fieldsFor = (service) => {
   return (s && s.consult) ? CONSULT_FIELDS : null;
 };
 
+/* ---------------- live starting prices ----------------
+   public.services in the database is the source of truth for "يبدأ من".
+   The baked price_from above is only a fallback for a missing or inactive row,
+   so a price change is one SQL update and never a rebuild. */
+export async function loadPrices() {
+  if (MODE !== 'supabase') return;
+  try {
+    const rows = await sbRpc('services', {});
+    if (!Array.isArray(rows)) return;
+    rows.forEach((r) => {
+      const s = SERVICES.find((x) => x.code === r.code);
+      const n = Number(r && r.price_from);
+      if (s && r && r.price_from != null && isFinite(n)) s.price_from = n;
+    });
+  } catch (e) { /* network or RPC failure: keep the baked numbers */ }
+}
+
 export const svc = (code) => SERVICES.find(s => s.code === code) || { code, ar: code, en: code, icon: 'spark' };
 export const areaOf = (code) => AREAS.find(a => a.code === code) || { code, ar: code, en: code };
 

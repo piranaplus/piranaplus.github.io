@@ -1,4 +1,4 @@
-const C = 'pirana-v11';
+const C = 'pirana-mxbcxs0t';
 const ASSETS = ['./', './index.html', './assets/app.css', './assets/core.js', './assets/db.js', './assets/views.js', './assets/views-dash.js', './assets/app.js', './assets/favicon.svg', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS)).catch(() => { })); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });

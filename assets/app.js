@@ -1,5 +1,6 @@
 /* بيرانا بلس — app entry */
 import { boot, route, go } from './core.js';
+import { loadPrices } from './db.js';
 import { home, loginView, signupView, requestView, requestDone, trackView, ordersView, shopView, productView, orderDone, accountView, workerProfileView, workersView } from './views.js';
 import { workView, sellView, adminView } from './views-dash.js';
 
@@ -21,4 +22,5 @@ route('/sell', sellView);
 route('/admin', adminView);
 route('/admin/:tab', adminView);
 
-boot();
+/* Prices come from the database; boot within 2.5s even if that call hangs. */
+Promise.race([loadPrices(), new Promise((r) => setTimeout(r, 2500))]).finally(() => boot());
