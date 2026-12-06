@@ -70,13 +70,20 @@ const svcPrice = (x) => {
 export async function home() {
   await loadMe();
   const s = S.lang;
-  const tile = (x) => `
+  let eager = 0;
+  const tile = (x) => {
+    const first = eager++ < 4; /* the first screen must never look empty */
+    return `
     <a class="svc" href="#/request/${x.code}">
-      <span class="ic">${icon(x.icon)}</span>
-      <b>${esc(L(x))}</b>
-      <span>${esc(s === 'ar' ? x.sub_ar : x.sub_en)}</span>
-      ${svcPrice(x) ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${esc(svcPrice(x))}</em>` : ''}
+      <img class="ph" src="assets/img/${x.code}.webp" alt="" width="720" height="540"
+        loading="${first ? 'eager' : 'lazy'}" ${first ? 'fetchpriority="high"' : 'decoding="async"'}>
+      <div class="tx">
+        <b>${esc(L(x))}</b>
+        <span>${esc(s === 'ar' ? x.sub_ar : x.sub_en)}</span>
+        ${svcPrice(x) ? `<em>${esc(svcPrice(x))}</em>` : ''}
+      </div>
     </a>`;
+  };
   const svcs = SERVICES.filter(x => !x.worker_only && !x.group).map(tile).join('');
   const consults = SERVICES.filter(x => x.group === 'consult').map(tile).join('');
 
@@ -763,10 +770,12 @@ export async function shopView() {
     </a>`;
   const svcCards = SERVICES.filter(x => !x.worker_only).map(x => `
     <a class="svc" href="#/request/${x.code}">
-      <span class="ic">${icon(x.icon)}</span>
-      <b>${esc(L(x))}</b>
-      <span>${esc(isAr() ? x.sub_ar : x.sub_en)}</span>
-      ${svcPrice(x) ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${esc(svcPrice(x))}</em>` : ''}
+      <img class="ph" src="assets/img/${x.code}.webp" alt="" width="720" height="540" loading="lazy" decoding="async">
+      <div class="tx">
+        <b>${esc(L(x))}</b>
+        <span>${esc(isAr() ? x.sub_ar : x.sub_en)}</span>
+        ${svcPrice(x) ? `<em>${esc(svcPrice(x))}</em>` : ''}
+      </div>
     </a>`).join('');
   const empty = `<div style="grid-column:1/-1">
     <div class="card card-pad" style="text-align:center;margin-bottom:14px">
