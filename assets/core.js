@@ -371,7 +371,8 @@ export function go(path, replace = false) {
 export function currentPath() {
   return (location.hash || '#/').replace(/^#/, '');
 }
-export async function render() {
+export async function render(attempt) {
+  if (typeof attempt !== 'number') attempt = 1;
   const full = currentPath();
   S.route = full;
   const qi = full.indexOf('?');
@@ -397,6 +398,13 @@ export async function render() {
       }
       return;
     }
+  }
+  /* Safety net: on a cold load the first render can run before the route table
+     is populated, which used to paint a 404 for a real route. If nothing is
+     registered yet, wait briefly and try again before showing the 404. */
+  if (!routes.length && attempt < 8) {
+    await new Promise((r) => setTimeout(r, 300));
+    return render(attempt + 1);
   }
   app.innerHTML = `<div class="view no-nav">${topbar()}<div class="empty">${icon('search')}<b>404</b><p class="small">${esc(path)}</p></div></div>`;
 }
