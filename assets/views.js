@@ -1165,88 +1165,80 @@ export async function serviceView(params) {
 export async function joinView() {
   const ar = isAr();
   const d = WORKER_PAGE[ar ? 'ar' : 'en'];
-  const cats = SERVICES.filter((x) => x.needs_worker).map((x) => {
-    const c = d.categories[x.code] || {};
-    const price = svcPrice(x);
-    return `<div class="wcat">
-      <img class="wcat-img" src="assets/img/${esc(x.code)}.webp" alt="${esc(ar ? x.ar : x.en)}" width="720" height="540" loading="lazy" decoding="async">
-      <div class="wcat-body">
-        <div class="row" style="gap:10px;align-items:center">
-          <div style="flex:1;min-width:0">
-            <b style="font-size:14.5px">${esc(ar ? x.ar : x.en)}</b>
-            <div class="tiny muted">${esc(ar ? x.sub_ar : x.sub_en)}</div>
-          </div>
-          ${price ? `<span class="chip">${esc(price)}</span>` : ''}
-        </div>
-        <p class="small" style="margin:8px 0 0">${esc(c.what || '')}</p>
+  const rate = commissionRate();
+  const jobCards = SERVICES.filter((x) => x.needs_worker).map((x) => {
+    const p = Number(x.price_from) || 0;
+    const net = split(p).net;
+    return `<a class="jcard" href="#/work">
+      <img src="assets/img/${esc(x.code)}.webp" alt="" width="720" height="540" loading="lazy" decoding="async">
+      <div class="jcard-b">
+        <b>${esc(ar ? x.ar : x.en)}</b>
+        <div class="jcard-net">${esc(money(net))}<i>${esc(unitLabel(x.code))}</i></div>
+        <div class="jcard-sub">${esc(ar ? `الزبونة بتدفع ${money(p)}` : `client pays ${money(p)}`)}</div>
       </div>
+    </a>`;
+  }).join('');
+  const moneyRows = SERVICES.filter((x) => x.needs_worker && !x.custom && x.price_from > 0 && !x.centre_only).map((x) => {
+    const sp = split(x.price_from);
+    return `<div class="mline">
+      <div class="mline-l"><b>${esc(ar ? x.ar : x.en)}</b><span>${esc(ar ? `من ${money(sp.total)} ${unitLabel(x.code)} · عمولة الشركة ${sp.rate}% (${money(sp.cut)})` : `from ${money(sp.total)} ${unitLabel(x.code)} · company ${sp.rate}% (${money(sp.cut)})`)}</span></div>
+      <div class="mline-r">${esc(money(sp.net))}</div>
     </div>`;
   }).join('');
-  const steps = d.steps.map((x, i) => `
+  const steps = d.steps.slice(0, 5).map((x, i) => `
       <li class="step-item"><span class="num">${i + 1}</span><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('');
-  const docs = d.docs.map((x) => `
-      <li class="sp-doc"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join('');
-  const job = d.job.map((x, i) => `
-      <li class="step-item"><span class="num">${i + 1}</span><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('');
-  const faq = d.faq.map((x) => `
+  const faq = d.faq.slice(0, 6).map((x) => `
       <details class="faq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('');
-  const exRows = SERVICES.filter((x) => x.needs_worker && !x.custom && x.price_from > 0 && !x.centre_only).map((x) => `
-    <div class="mcard">
-      <div class="row between" style="align-items:center;margin-bottom:6px"><b style="font-size:13.5px">${esc(ar ? x.ar : x.en)}</b><span class="chip">${esc(svcPrice(x))}</span></div>
-      ${moneyLines(x.price_from, { unit: unitLabel(x.code) })}
-    </div>`).join('');
   return {
-    html: `<div class="view svc-page">
+    html: `<div class="view join-page">
       ${topbar({ back: '/' })}
-      <div class="sp-hero">
-        <img src="assets/img/workers-hero.webp" alt="" width="1200" height="675" fetchpriority="high">
-        <div class="sp-hero-in">
-          <span class="sp-kicker">${esc(d.kicker)}</span>
-          <h1>${esc(d.title)}</h1>
-          <span class="sp-sub">${esc(d.sub)}</span>
+      <div class="jhero">
+        <img src="assets/img/workers-hero.webp" alt="" width="1200" height="675" fetchpriority="high" decoding="async">
+        <div class="jhero-in">
+          <span class="jhero-k">${esc(d.kicker)}</span>
+          <h1>${esc(ar ? 'اشتغلي مع بيرانا' : 'Work with Pirana')}</h1>
+          <p>${esc(ar ? 'سجّلي مرة، ومنبعتلك شغل بمنطقتك، وبتعرفي ربحك قبل ما تقبلي.' : 'Register once, get jobs in your area, and know your pay before you accept.')}</p>
+          <a class="btn btn-gold btn-block" href="#/work">${icon('user')} ${esc(d.cta)}</a>
+          <span class="jhero-n">${esc(ar ? 'التسجيل مجاني · ملفك بينشر بعد موافقة المكتب' : 'Free to register · your profile goes live after the office approves it')}</span>
         </div>
       </div>
-      <div class="sp-body">
-        <p class="sp-intro">${esc(d.intro)}</p>
 
-        <h2 class="sp-h2">${esc(d.who_h)}</h2>
-        <p class="sp-intro" style="font-size:13.5px">${esc(d.who_p)}</p>
+      <div class="jsec">
+        <div class="jsec-h"><h2>${esc(ar ? 'إعلانات الشغل' : 'Job ads')}</h2><span>${esc(ar ? 'اسحبي' : 'swipe')}</span></div>
+        <div class="adstrip">${['clean', 'resto', 'online', 'nurse', 'maint', 'model', 'consult', 'invite'].map((k) => `<a class="adcard" href="#/work"><img src="assets/img/ads/ad-${k}.webp" alt="" width="1200" height="800" loading="lazy" decoding="async"></a>`).join('')}</div>
+      </div>
 
-        <h2 class="sp-h2">${esc(d.what_h)}</h2>
-        <div class="wcats">${cats}</div>
+      <div class="jsec">
+        <div class="jsec-h"><h2>${esc(ar ? 'الشغل المتوفر' : 'Work available')}</h2><span>${esc(ar ? 'اسحبي' : 'swipe')}</span></div>
+        <div class="jstrip">${jobCards}</div>
+      </div>
 
-        <h2 class="sp-h2">${esc(d.pay_h)}</h2>
-        <div class="card card-pad sp-price-card">
-          ${d.pay.map((x) => `<p style="margin:0 0 8px">${esc(x)}</p>`).join('')}
-        </div>
+      <div class="jsec">
+        <div class="jsec-h"><h2>${esc(ar ? 'ربحك بكل وضوح' : 'Your pay, plainly')}</h2></div>
+        <div class="mlines">${moneyRows}</div>
+        <div class="mline mline-special"><div class="mline-l"><b>${esc(ar ? 'مساج' : 'Massage')}</b><span>${esc(ar ? 'الحجز مجاني على الزبونة، والجلسة من $40 وبتندفع بالمركز' : 'Booking free to the client, session from $40 paid at the centre')}</span></div><div class="mline-r">${esc(ar ? 'بالتنسيق' : 'set with us')}</div></div>
+        <div class="mline mline-special"><div class="mline-l"><b>${esc(ar ? 'تسويق ملابس أونلاين' : 'Online clothes marketing')}</b><span>${esc(ar ? '10% من كل بيعة — نسبة الشركة من هالعمولة لسّا ما تحددت' : '10% of each sale — the company share of it is not set yet')}</span></div><div class="mline-r">10%</div></div>
+        <p class="jnote">${esc(ar ? `الشركة بتاخد ${rate}%، وإنتي بتاخدي الباقي. الأرقام فوق مبدئية والمكتب بيثبّت السعر النهائي لكل طلب.` : `The company takes ${rate}% and you keep the rest. The figures above are starting prices; the office sets the final price for each request.`)}</p>
+      </div>
 
-        <h2 class="sp-h2">${esc(d.money_h)}</h2>
-        <p class="sp-intro" style="font-size:13.5px">${esc(d.money_p)}</p>
-        <div class="money-line">${esc(ar ? `الشركة بتاخد ${commissionRate()}% وإنتي بتاخدي الباقي.` : `The company takes ${commissionRate()}% and you keep the rest.`)}</div>
-        <div class="mcards">${exRows}</div>
-        <div class="mcard" style="margin-top:10px">
-          <div class="row between" style="align-items:center;margin-bottom:6px"><b style="font-size:13.5px">${esc(ar ? 'مساج' : 'Massage')}</b><span class="chip">${esc(svcPrice(svc('massage')))}</span></div>
-          <p class="small" style="margin:0">${esc(d.massage_note)}</p>
-        </div>
-        <div class="mcard" style="margin-top:10px">
-          <div class="row between" style="align-items:center;margin-bottom:6px"><b style="font-size:13.5px">${esc(ar ? 'تسويق ملابس أونلاين' : 'Online clothes marketing')}</b><span class="chip">${esc(svcPrice(svc('clothes_marketing')))}</span></div>
-          <p class="small" style="margin:0">${esc(d.clothes_note)}</p>
-        </div>
-        <p class="tiny muted" style="margin-top:10px">${esc(d.money_note)}</p>
-
-        <h2 class="sp-h2">${esc(d.steps_h)}</h2>
+      <div class="jsec">
+        <div class="jsec-h"><h2>${esc(ar ? 'كيف بتسجّلي' : 'How to register')}</h2></div>
         <ol class="sp-steps">${steps}</ol>
-
-        <h2 class="sp-h2">${esc(d.docs_h)}</h2>
-        <ul class="sp-docs">${docs}</ul>
-
-        <h2 class="sp-h2">${esc(d.job_h)}</h2>
-        <ol class="sp-steps">${job}</ol>
-
-        <h2 class="sp-h2">${esc(d.faq_h)}</h2>
-        <div class="sp-faq">${faq}</div>
-        <p class="small muted" style="margin:16px 0 0">${esc(d.cta_note)}</p>
       </div>
+
+      <div class="jsec">
+        <a class="idcard" href="#/work/id">
+          <span class="idcard-ic">${icon('doc')}</span>
+          <div><b>${esc(ar ? 'صورة الهوية اختيارية' : 'The ID photo is optional')}</b>
+            <span>${esc(ar ? 'بتسجّلي وبتشتغلي بدونها. إذا رفعتيها وتأكّدت بيظهر شارة «موثقة» وبتجيبلك شغل أكتر.' : 'Register and work without it. If you add it and it is confirmed, a "Verified" badge helps you get more work.')}</span></div>
+        </a>
+      </div>
+
+      <div class="jsec">
+        <div class="jsec-h"><h2>${esc(ar ? 'أسئلة بتتكرر' : 'Questions')}</h2></div>
+        <div class="sp-faq">${faq}</div>
+      </div>
+      <div style="height:96px"></div>
       <div class="sp-cta">
         <a class="btn btn-gold btn-block" href="#/work">${icon('user')} ${esc(d.cta)}</a>
       </div>
