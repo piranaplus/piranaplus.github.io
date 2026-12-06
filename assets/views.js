@@ -56,6 +56,16 @@ export async function workersView() {
   };
 }
 
+/* starting price line: a real label from the database when one is set,
+   otherwise "from $N". A label wins because the unit is part of the price. */
+const svcPrice = (x) => {
+  if (!x) return '';
+  const lab = isAr() ? x.label_ar : x.label_en;
+  if (lab) return lab;
+  if (x.price_from != null && x.price_from !== '') return (isAr() ? 'يبدأ من ' : 'from ') + money(x.price_from);
+  return '';
+};
+
 /* ---------------- HOME ---------------- */
 export async function home() {
   await loadMe();
@@ -65,7 +75,7 @@ export async function home() {
       <span class="ic">${icon(x.icon)}</span>
       <b>${esc(L(x))}</b>
       <span>${esc(s === 'ar' ? x.sub_ar : x.sub_en)}</span>
-      ${x.price_from ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${isAr() ? 'يبدأ من' : 'from'} ${esc(money(x.price_from))}</em>` : ''}
+      ${svcPrice(x) ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${esc(svcPrice(x))}</em>` : ''}
     </a>`;
   const svcs = SERVICES.filter(x => !x.worker_only && !x.group).map(tile).join('');
   const consults = SERVICES.filter(x => x.group === 'consult').map(tile).join('');
@@ -82,7 +92,7 @@ export async function home() {
           <a class="btn btn-ghost" href="#/orders">${icon('list')} ${esc(t('track'))}</a>
         </div>
         <div class="stats">
-          <div><b>${SERVICES.length}</b><span>${esc(t('hero_stat1'))}</span></div>
+          <div><b>${SERVICES.filter(x => !x.worker_only).length}</b><span>${esc(t('hero_stat1'))}</span></div>
           <div><b>${AREAS.length}</b><span>${esc(t('hero_stat2'))}</span></div>
           <div><b>24/7</b><span>${esc(t('hero_stat3'))}</span></div>
         </div>
@@ -266,7 +276,7 @@ export async function requestView(params) {
       <div style="padding:16px 16px 0;display:flex;align-items:center;gap:12px">
         <span style="width:46px;height:46px;border-radius:14px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${icon(s.icon)}</span>
         <div><b style="font-size:17px">${esc(svcName(params.code))}</b><div class="small muted">${esc(isAr() ? s.sub_ar : s.sub_en)}</div></div>
-        ${s.price_from ? `<div style="margin-inline-start:auto;text-align:end"><div class="tiny muted">${esc(isAr() ? 'يبدأ من' : 'from')}</div><b style="color:var(--navy);font-size:16px">${esc(money(s.price_from))}</b></div>` : ''}
+        ${svcPrice(s) ? `<div style="margin-inline-start:auto;text-align:end;max-width:46%"><b style="color:var(--navy);font-size:14px;line-height:1.5;display:block">${esc(svcPrice(s))}</b></div>` : ''}
       </div>
       ${s.centre_only ? `<div style="padding:12px 16px 0"><div class="card card-pad" style="box-shadow:none;background:var(--gold-soft)"><b>${esc(isAr() ? 'الخدمة بتتم بمركز' : 'This service is at a centre')}</b><div class="small muted" style="margin-top:2px">${esc(isAr() ? 'ما في زيارة منزلية للمساج. اختار المنطقة ومنحددلك المركز.' : 'No home visits for massage. Pick the area and we confirm the centre.')}</div></div></div>` : ''}
       ${s.consult ? `<div style="padding:12px 16px 0"><div class="card card-pad" style="box-shadow:none"><div class="small muted">${esc(isAr() ? 'الاستشارة رأي وتوجيه، ومش بديل عن زيارة الطبيب.' : 'A consultation is advice and guidance, not a substitute for seeing a doctor.')}</div></div></div>` : ''}
@@ -756,7 +766,7 @@ export async function shopView() {
       <span class="ic">${icon(x.icon)}</span>
       <b>${esc(L(x))}</b>
       <span>${esc(isAr() ? x.sub_ar : x.sub_en)}</span>
-      ${x.price_from ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${isAr() ? 'يبدأ من' : 'from'} ${esc(money(x.price_from))}</em>` : ''}
+      ${svcPrice(x) ? `<em class="tiny" style="font-style:normal;color:#8A6A22;font-weight:800;margin-top:3px">${esc(svcPrice(x))}</em>` : ''}
     </a>`).join('');
   const empty = `<div style="grid-column:1/-1">
     <div class="card card-pad" style="text-align:center;margin-bottom:14px">

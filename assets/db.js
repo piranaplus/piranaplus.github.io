@@ -11,25 +11,25 @@ const MODE = (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) ? 'supabase' : 'mock
 
 /* ---------------- catalog (static, mirrored in SQL) ---------------- */
 export const SERVICES = [
-  { code: 'cleaning', ar: 'تنظيف', en: 'Cleaning', sub_ar: 'منازل ومكاتب', sub_en: 'Homes & offices', icon: 'spray', kind: 'service', needs_worker: true, price_from: 15 },
-  { code: 'massage', ar: 'مساج', en: 'Massage', sub_ar: 'بمراكز فقط — بدون زيارة منزلية', sub_en: 'Centres only — no home visits', icon: 'lotus', kind: 'service', needs_worker: true, centre_only: true, price_from: 25 },
-  { code: 'nursing', ar: 'تمريض ورعاية', en: 'Nursing & care', sub_ar: 'رعاية منزلية', sub_en: 'Home care', icon: 'pulse', kind: 'service', needs_worker: true, price_from: 20 },
-  { code: 'maintenance', ar: 'صيانة', en: 'Maintenance', sub_ar: 'كهرباء، سباكة، تكييف', sub_en: 'Electrical, plumbing, AC', icon: 'spark', kind: 'service', needs_worker: true, price_from: 15 },
-  { code: 'logistics', ar: 'توصيل', en: 'Delivery', sub_ar: 'توصيل الطلبات', sub_en: 'Deliveries', icon: 'truck', kind: 'service', needs_worker: true, price_from: 5 },
-  { code: 'restaurant_work', ar: 'شغل مطاعم', en: 'Restaurant work', sub_ar: 'شفتات صالة ومطبخ', sub_en: 'Floor and kitchen shifts', icon: 'plate', kind: 'service', needs_worker: true, worker_only: true, price_from: 10 },
-  { code: 'clothes_marketing', ar: 'تسويق ملابس أونلاين', en: 'Online clothes marketing', sub_ar: 'من البيت', sub_en: 'From home', icon: 'shop', kind: 'service', needs_worker: true, worker_only: true, price_from: 10 },
-  { code: 'restaurants', ar: 'مطاعم', en: 'Restaurants', sub_ar: 'حجز طاولة', sub_en: 'Table booking', icon: 'plate', kind: 'booking', needs_worker: false, price_from: 20 },
-  { code: 'hospital', ar: 'حجز مستشفى', en: 'Hospital booking', sub_ar: 'مواعيد ومواعيد دخول', sub_en: 'Appointments and admissions', icon: 'pulse', kind: 'booking', needs_worker: false, price_from: 25 },
-  { code: 'cars', ar: 'تأجير سيارات', en: 'Car rental', sub_ar: 'مع أو بدون سائق', sub_en: 'With or without driver', icon: 'car', kind: 'booking', needs_worker: false, price_from: 40 },
-  { code: 'tourism', ar: 'سياحة ورحلات', en: 'Tourism', sub_ar: 'ترفيهية وثقافية ودينية', sub_en: 'Leisure, cultural, religious', icon: 'palm', kind: 'booking', needs_worker: false, price_from: 30 },
-  { code: 'travel', ar: 'وكالة سفر', en: 'Travel agency', sub_ar: 'تذاكر وحجوزات', sub_en: 'Tickets & bookings', icon: 'plane', kind: 'booking', needs_worker: false, price_from: 50 },
-  { code: 'cargo', ar: 'شحن وتوكيل ملاحي', en: 'Cargo & shipping', sub_ar: 'بحر · بر · جو', sub_en: 'Sea · land · air', icon: 'ship', kind: 'freight', needs_worker: false, price_from: 100 },
-  { code: 'models', ar: 'عارضات أزياء', en: 'Fashion models', sub_ar: 'عروض وجلسات تصوير', sub_en: 'Runway & photo shoots', icon: 'star', kind: 'service', needs_worker: true, price_from: 50 },
-  { code: 'consult_realestate', group: 'consult', ar: 'استشارات إسكان وعقارات', en: 'Housing & real estate advice', sub_ar: 'إيجار، شراء، عقود', sub_en: 'Rent, buying, contracts', icon: 'home', kind: 'consult', needs_worker: true, consult: true, price_from: 20 },
-  { code: 'consult_medical', group: 'consult', ar: 'استشارة طبية', en: 'Medical consultation', sub_ar: 'من طبيب مرخّص', sub_en: 'By a licensed doctor', icon: 'pulse', kind: 'consult', needs_worker: true, consult: true, licence_required: true, price_from: 25 },
-  { code: 'consult_education', group: 'consult', ar: 'استشارة تعليمية', en: 'Education consultation', sub_ar: 'من أستاذ أو مرشد', sub_en: 'By a teacher or counsellor', icon: 'doc', kind: 'consult', needs_worker: true, consult: true, price_from: 15 },
-  { code: 'consult_psych', group: 'consult', ar: 'استشارة نفسية', en: 'Psychological consultation', sub_ar: 'من مختص مرخّص', sub_en: 'By a licensed specialist', icon: 'lotus', kind: 'consult', needs_worker: true, consult: true, licence_required: true, price_from: 25 },
-  { code: 'consult_other', group: 'consult', ar: 'استشارة تانية', en: 'Other consultation', sub_ar: 'اكتب نوع الاستشارة', sub_en: 'Describe your consultation', icon: 'user', kind: 'consult', needs_worker: true, consult: true, custom: true, price_from: 15 },
+  { code: 'cleaning', ar: 'تنظيف', en: 'Cleaning', sub_ar: 'منازل ومكاتب', sub_en: 'Homes & offices', icon: 'spray', kind: 'service', needs_worker: true, label_ar: 'يبدأ من $15/ساعة', label_en: 'from $15/hour', price_from: 15 },
+  { code: 'massage', ar: 'مساج', en: 'Massage', sub_ar: 'بمراكز فقط — بدون زيارة منزلية', sub_en: 'Centres only — no home visits', icon: 'lotus', kind: 'service', needs_worker: true, centre_only: true, label_ar: 'يبدأ من $25/جلسة', label_en: 'from $25/session', price_from: 25 },
+  { code: 'nursing', ar: 'تمريض ورعاية', en: 'Nursing & care', sub_ar: 'رعاية منزلية', sub_en: 'Home care', icon: 'pulse', kind: 'service', needs_worker: true, label_ar: 'يبدأ من $20/شيفت', label_en: 'from $20/shift', price_from: 20 },
+  { code: 'maintenance', ar: 'صيانة', en: 'Maintenance', sub_ar: 'كهرباء، سباكة، تكييف', sub_en: 'Electrical, plumbing, AC', icon: 'spark', kind: 'service', needs_worker: true, label_ar: 'يبدأ من $15/زيارة', label_en: 'from $15/call-out', price_from: 15 },
+  { code: 'logistics', ar: 'توصيل', en: 'Delivery', sub_ar: 'توصيل الطلبات', sub_en: 'Deliveries', icon: 'truck', kind: 'service', needs_worker: true, label_ar: 'يبدأ من $5/توصيلة', label_en: 'from $5/delivery', price_from: 5 },
+  { code: 'restaurant_work', ar: 'شغل مطاعم', en: 'Restaurant work', sub_ar: 'شفتات صالة ومطبخ', sub_en: 'Floor and kitchen shifts', icon: 'plate', kind: 'service', needs_worker: true, worker_only: true, label_ar: 'الشيفت من $20', label_en: 'from $20/shift', price_from: 20 },
+  { code: 'clothes_marketing', ar: 'تسويق ملابس أونلاين', en: 'Online clothes marketing', sub_ar: 'من البيت', sub_en: 'From home', icon: 'shop', kind: 'service', needs_worker: true, worker_only: true, label_ar: 'عمولة 10% على كل بيعة', label_en: '10% commission per sale', price_from: 0 },
+  { code: 'restaurants', ar: 'مطاعم', en: 'Restaurants', sub_ar: 'حجز طاولة', sub_en: 'Table booking', icon: 'plate', kind: 'booking', needs_worker: false, label_ar: 'يبدأ من $20', label_en: 'from $20', price_from: 20 },
+  { code: 'hospital', ar: 'حجز مستشفى', en: 'Hospital booking', sub_ar: 'مواعيد ومواعيد دخول', sub_en: 'Appointments and admissions', icon: 'pulse', kind: 'booking', needs_worker: false, label_ar: 'يبدأ من $25', label_en: 'from $25', price_from: 25 },
+  { code: 'cars', ar: 'تأجير سيارات', en: 'Car rental', sub_ar: 'بدون سائق — سواقة ذاتية', sub_en: 'Self-drive only', icon: 'car', kind: 'booking', needs_worker: false, label_ar: 'يبدأ من $40/يوم', label_en: 'from $40/day', price_from: 40 },
+  { code: 'tourism', ar: 'سياحة ورحلات', en: 'Tourism', sub_ar: 'ترفيهية وثقافية ودينية', sub_en: 'Leisure, cultural, religious', icon: 'palm', kind: 'booking', needs_worker: false, label_ar: 'يبدأ من $30/شخص', label_en: 'from $30/person', price_from: 30 },
+  { code: 'travel', ar: 'وكالة سفر', en: 'Travel agency', sub_ar: 'تذاكر وحجوزات', sub_en: 'Tickets & bookings', icon: 'plane', kind: 'booking', needs_worker: false, label_ar: 'يبدأ من $50/تذكرة', label_en: 'from $50/ticket', price_from: 50 },
+  { code: 'cargo', ar: 'شحن وتوكيل ملاحي', en: 'Cargo & shipping', sub_ar: 'بحر · بر · جو', sub_en: 'Sea · land · air', icon: 'ship', kind: 'freight', needs_worker: false, label_ar: 'يبدأ من $100/متر مكعب', label_en: 'from $100 per CBM', price_from: 100 },
+  { code: 'models', ar: 'عارضات أزياء', en: 'Fashion models', sub_ar: 'عروض وجلسات تصوير', sub_en: 'Runway & photo shoots', icon: 'star', kind: 'service', needs_worker: true, label_ar: 'يبدأ من $50/ساعة', label_en: 'from $50/hour', price_from: 50 },
+  { code: 'consult_realestate', group: 'consult', ar: 'استشارات إسكان وعقارات', en: 'Housing & real estate advice', sub_ar: 'إيجار، شراء، عقود', sub_en: 'Rent, buying, contracts', icon: 'home', kind: 'consult', needs_worker: true, consult: true, label_ar: 'يبدأ من $20', label_en: 'from $20', price_from: 20 },
+  { code: 'consult_medical', group: 'consult', ar: 'استشارة طبية', en: 'Medical consultation', sub_ar: 'من طبيب مرخّص', sub_en: 'By a licensed doctor', icon: 'pulse', kind: 'consult', needs_worker: true, consult: true, licence_required: true, label_ar: 'يبدأ من $25', label_en: 'from $25', price_from: 25 },
+  { code: 'consult_education', group: 'consult', ar: 'استشارة تعليمية', en: 'Education consultation', sub_ar: 'من أستاذ أو مرشد', sub_en: 'By a teacher or counsellor', icon: 'doc', kind: 'consult', needs_worker: true, consult: true, label_ar: 'يبدأ من $15', label_en: 'from $15', price_from: 15 },
+  { code: 'consult_psych', group: 'consult', ar: 'استشارة نفسية', en: 'Psychological consultation', sub_ar: 'من مختص مرخّص', sub_en: 'By a licensed specialist', icon: 'lotus', kind: 'consult', needs_worker: true, consult: true, licence_required: true, label_ar: 'يبدأ من $25', label_en: 'from $25', price_from: 25 },
+  { code: 'consult_other', group: 'consult', ar: 'استشارة تانية', en: 'Other consultation', sub_ar: 'اكتب نوع الاستشارة', sub_en: 'Describe your consultation', icon: 'user', kind: 'consult', needs_worker: true, consult: true, custom: true, label_ar: 'يبدأ من $15', label_en: 'from $15', price_from: 15 },
 ];
 
 export const AREAS = [
@@ -130,8 +130,11 @@ export async function loadPrices() {
     if (!Array.isArray(rows)) return;
     rows.forEach((r) => {
       const s = SERVICES.find((x) => x.code === r.code);
-      const n = Number(r && r.price_from);
-      if (s && r && r.price_from != null && isFinite(n)) s.price_from = n;
+      if (!s || !r) return;
+      const n = Number(r.price_from);
+      if (r.price_from != null && isFinite(n)) s.price_from = n;
+      s.label_ar = r.label_ar || null;
+      s.label_en = r.label_en || null;
     });
   } catch (e) { /* network or RPC failure: keep the baked numbers */ }
 }
