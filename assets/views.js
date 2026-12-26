@@ -194,6 +194,7 @@ export async function home() {
         <div class="nm">${esc(APP.brand.ar)}</div>
         <div class="lt">${esc(APP.brand.lat)}</div>
         <div>${esc(APP.brand.tag_ar)} · بيروت، لبنان</div>
+        <div style="margin-top:6px"><a href="mailto:piranaplus@mailfence.com" style="color:inherit;text-decoration:none">piranaplus@mailfence.com</a></div>
       </div>
       ${tabbar('home')}
     </div>`
